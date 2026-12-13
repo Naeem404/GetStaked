@@ -57,7 +57,7 @@ export function BottomNav() {
                 "px-3 py-2 rounded-lg transition-all duration-200",
                 isActive
                   ? "text-brand-fire"
-                  : "text-muted hover:text-secondary"
+                  : "text-faint hover:text-subtle"
               )}
             >
               <item.icon 

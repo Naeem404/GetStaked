@@ -14,22 +14,24 @@ export function StreakCounter({ days, size = "sm", className }: StreakCounterPro
   const [displayDays, setDisplayDays] = useState(days);
   const [isAnimating, setIsAnimating] = useState(false);
 
+  // Render-phase adjustment: start the roll animation when `days` changes
+  if (days !== displayDays && !isAnimating) {
+    setIsAnimating(true);
+  }
+
   useEffect(() => {
-    if (days !== displayDays) {
-      setIsAnimating(true);
-      
-      // Start the roll animation
-      const timer = setTimeout(() => {
-        setDisplayDays(days);
-        setIsAnimating(false);
-      }, 200);
-      
-      return () => clearTimeout(timer);
-    }
-  }, [days, displayDays]);
+    if (!isAnimating) return;
+
+    const timer = setTimeout(() => {
+      setDisplayDays(days);
+      setIsAnimating(false);
+    }, 200);
+
+    return () => clearTimeout(timer);
+  }, [isAnimating, days]);
 
   const getFlameColor = () => {
-    if (days === 0) return "text-muted";
+    if (days === 0) return "text-faint";
     if (days <= 3) return "text-brand-fire";
     if (days <= 7) return "text-brand-fire";
     if (days <= 14) return "text-brand-fire";
@@ -87,7 +89,7 @@ export function StreakCounter({ days, size = "sm", className }: StreakCounterPro
         <div className="relative">
           <div className={cn(
             getNumberClass(),
-            "text-primary transition-all duration-500",
+            "text-foreground transition-all duration-500",
             days >= 15 && "gradient-text-gold"
           )}>
             {displayDays === 0 ? "—" : displayDays}
@@ -97,7 +99,7 @@ export function StreakCounter({ days, size = "sm", className }: StreakCounterPro
           {isAnimating && (
             <div className={cn(
               getNumberClass(),
-              "absolute top-0 left-0 text-primary opacity-0 animate-number-roll-up"
+              "absolute top-0 left-0 text-foreground opacity-0 animate-number-roll-up"
             )}>
               {displayDays === 0 ? "—" : displayDays - 1}
             </div>
@@ -120,7 +122,7 @@ export function StreakCounter({ days, size = "sm", className }: StreakCounterPro
       />
       <span className={cn(
         getNumberClass(),
-        "text-primary transition-all duration-500"
+        "text-foreground transition-all duration-500"
       )}>
         {displayDays === 0 ? "—" : displayDays}
       </span>

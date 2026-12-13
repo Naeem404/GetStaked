@@ -9,6 +9,34 @@
   --color-foreground: var(--text-primary);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
+
+  /* Surfaces */
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-hover: var(--bg-hover);
+
+  /* Brand */
+  --color-brand-fire: var(--brand-fire);
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-ember: var(--brand-ember);
+  --color-brand-amber: var(--warning);
+
+  /* Status */
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+
+  /* Text hierarchy (text-primary/secondary/muted are taken by the
+     component theme, so app text uses foreground/subtle/faint) */
+  --color-subtle: var(--text-secondary);
+  --color-faint: var(--text-muted);
+
+  /* Font weights used across the app (font-500 … font-800) */
+  --font-weight-500: 500;
+  --font-weight-600: 600;
+  --font-weight-700: 700;
+  --font-weight-800: 800;
   --color-sidebar-ring: var(--ring);
   --color-sidebar-border: var(--border);
   --color-sidebar-accent-foreground: var(--text-primary);
@@ -28,7 +56,7 @@
   --color-destructive: var(--danger);
   --color-accent-foreground: var(--text-primary);
   --color-accent: var(--bg-elevated);
-  --color-muted-foreground: var(--text-muted);
+  --color-muted-foreground: var(--text-secondary);
   --color-muted: var(--text-secondary);
   --color-secondary-foreground: var(--text-primary);
   --color-secondary: var(--bg-elevated);
@@ -220,10 +248,6 @@
   animation: flicker 2s ease-in-out infinite;
 }
 
-.animate-ember-rise {
-  animation: ember-rise 1s ease-out forwards;
-}
-
 .animate-pulse-glow {
   animation: pulse-glow 1.5s ease-in-out infinite;
 }
@@ -242,6 +266,46 @@
 
 .animate-screen-shake {
   animation: screen-shake 200ms ease-in-out;
+}
+
+.animate-ember-rise {
+  animation: ember-rise 1.2s ease-out infinite;
+}
+
+.animate-number-roll-up {
+  animation: number-roll-up 300ms var(--ease-out) forwards;
+}
+
+.animate-number-roll-in {
+  animation: number-roll-in 300ms var(--ease-out) forwards;
+}
+
+.animate-flame-burst {
+  animation: flame-burst 400ms var(--ease-bounce);
+}
+
+.animate-extinguish {
+  animation: extinguish 500ms var(--ease-in-out) forwards;
+}
+
+.animate-grid-fill {
+  animation: grid-fill 400ms var(--ease-out) forwards;
+}
+
+.animate-confetti-fall {
+  animation: confetti-fall 1.2s ease-in forwards;
+}
+
+.animate-sound-wave {
+  animation: sound-wave 1.2s ease-out infinite;
+}
+
+/* Hide scrollbars on horizontal chip rails */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 /* Glow effects */

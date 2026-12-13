@@ -2,7 +2,6 @@
 
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { useState } from "react";
 
 interface HabitDay {
   date: Date;
@@ -17,7 +16,6 @@ interface HabitGridProps {
 }
 
 export function HabitGrid({ days, variant = "compact", className }: HabitGridProps) {
-  const [hoveredDay, setHoveredDay] = useState<HabitDay | null>(null);
 
   // Get color based on proof count
   const getDayColor = (day: HabitDay) => {
@@ -94,7 +92,6 @@ export function HabitGrid({ days, variant = "compact", className }: HabitGridPro
   }
 
   const squareSize = variant === "compact" ? 14 : 16;
-  const gap = variant === "compact" ? 3 : 4;
 
   if (variant === "compact") {
     // Compact version - no labels, just the grid
@@ -117,8 +114,6 @@ export function HabitGrid({ days, variant = "compact", className }: HabitGridPro
                           isEmpty ? "bg-hover" : getDayColor(day),
                           !isEmpty && "hover:scale-110 cursor-pointer"
                         )}
-                        onMouseEnter={() => !isEmpty && setHoveredDay(day)}
-                        onMouseLeave={() => setHoveredDay(null)}
                       />
                     </TooltipTrigger>
                     {!isEmpty && (
@@ -149,7 +144,7 @@ export function HabitGrid({ days, variant = "compact", className }: HabitGridPro
         {monthLabels.map((month, index) => (
           <div
             key={month}
-            className="text-xs text-muted w-16 text-center"
+            className="text-xs text-faint w-16 text-center"
             style={{ marginLeft: index === 0 ? "0" : "8px" }}
           >
             {month}
@@ -162,7 +157,7 @@ export function HabitGrid({ days, variant = "compact", className }: HabitGridPro
         {/* Day labels */}
         <div className="flex flex-col gap-[4px]">
           {dayLabels.map((day) => (
-            <div key={day} className="text-xs text-muted w-6 text-right">
+            <div key={day} className="text-xs text-faint w-6 text-right">
               {day}
             </div>
           ))}
@@ -189,8 +184,6 @@ export function HabitGrid({ days, variant = "compact", className }: HabitGridPro
                         style={{
                           animation: !isEmpty && day.isToday && day.count === 0 ? "pulse 2s infinite" : undefined,
                         }}
-                        onMouseEnter={() => !isEmpty && setHoveredDay(day)}
-                        onMouseLeave={() => setHoveredDay(null)}
                       />
                     </TooltipTrigger>
                     {!isEmpty && (
@@ -207,7 +200,7 @@ export function HabitGrid({ days, variant = "compact", className }: HabitGridPro
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-2 text-xs text-muted">
+      <div className="flex items-center gap-2 text-xs text-faint">
         <span>Less</span>
         <div className="flex gap-1">
           <div className="w-3 h-3 bg-hover rounded-sm border border-dashed border-danger/30" />
