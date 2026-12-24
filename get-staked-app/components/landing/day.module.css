@@ -1,0 +1,247 @@
+.day {
+  background: #fff;
+}
+
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 6%;
+  align-items: end;
+  box-sizing: content-box;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 88px 5% 48px;
+}
+
+.introTitle {
+  flex: 1 1 440px;
+  min-width: 0;
+}
+
+.introText {
+  flex: 1 1 300px;
+  margin: 0;
+}
+
+/* ---------- Four still pictures ---------- */
+
+.pictures {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.panel {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.panelText {
+  min-height: 176px;
+  padding: 34px 28px 0;
+}
+
+.panelTime {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.panelTitle {
+  margin: 6px 0 0;
+  font: 800 44px/0.95 var(--display);
+}
+
+.panelBody {
+  margin: 12px 0 0;
+  max-width: 22em;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.panelPicture {
+  margin-top: auto;
+  aspect-ratio: 320/360;
+}
+
+/* ---------- Pinned scene ---------- */
+
+.track {
+  display: none;
+  height: calc(100lvh + 4180px);
+}
+
+/* See .stage in landing.module.css: tall enough for a phone without its address bar. */
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+  background: #ffdcc2;
+  container-type: inline-size;
+}
+
+/*
+ * --s is one unit of the 1280 x 720 drawing, --u one unit of the design's text.
+ * The drawing always fits the height, so the phone is never cut off on short, wide screens.
+ */
+.units {
+  --column: min(90cqw, max(1200px, 92.16svh));
+  --m: calc((100cqw - var(--column)) / 2);
+  --u: min(var(--column) / 1152, 100svh / 720);
+  --s: min(100svh / 720, 100cqw / 1000);
+  --middle: 640;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+}
+
+.scene {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--middle) * var(--s));
+  width: calc(1280 * var(--s));
+  height: calc(720 * var(--s));
+}
+
+.sceneDrawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+
+.copy {
+  position: absolute;
+  left: var(--m);
+  top: calc(52 * var(--u) + (100svh - 720 * var(--u)) * 0.3);
+  width: calc(500 * var(--u));
+}
+
+.stageTitle {
+  margin: 0;
+  font: 800 calc(40 * var(--u)) / 1 var(--display);
+}
+
+.clock {
+  margin-top: calc(34 * var(--u));
+  font: 800 calc(132 * var(--u)) / 0.86 var(--display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.steps {
+  position: relative;
+  height: calc(170 * var(--u));
+  margin-top: calc(18 * var(--u));
+}
+
+.step {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+}
+
+.stepTitle {
+  margin: 0;
+  font: 800 calc(62 * var(--u)) / 0.95 var(--display);
+}
+
+.stepText {
+  margin: calc(12 * var(--u)) 0 0;
+  max-width: 21em;
+  font-size: max(17px, calc(21 * var(--u)));
+  line-height: 1.45;
+}
+
+.hint {
+  position: absolute;
+  left: var(--m);
+  bottom: calc(34 * var(--u));
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* Keep these two in step with WIDE_QUERY and STACKED_QUERY in use-scroll-scene.ts. */
+@media (min-width: 1000px) and (min-height: 560px) and (min-aspect-ratio: 21/20) and (prefers-reduced-motion: no-preference) {
+  .pictures {
+    display: none;
+  }
+
+  .track {
+    display: block;
+  }
+}
+
+/* Phones and upright tablets: text on top, scene below. */
+@media (min-width: 340px) and (min-height: 500px) and (max-aspect-ratio: 1049/1000) and (prefers-reduced-motion: no-preference) {
+  .pictures {
+    display: none;
+  }
+
+  .track {
+    display: block;
+    height: calc(100lvh + 3200px);
+  }
+
+  .units {
+    /* Room kept for the text, then the scene fits what is left below it. */
+    --text: clamp(222px, 36svh, 400px);
+    --road: 40px;
+    --s: min((100svh - var(--text) - var(--road)) / 664, 100cqw / 480);
+    --middle: 904;
+  }
+
+  /* Leaves a strip of road under the markings for the hint. */
+  .scene {
+    bottom: var(--road);
+  }
+
+  .copy {
+    left: 5%;
+    top: clamp(16px, 3svh, 40px);
+    width: 90%;
+  }
+
+  .stageTitle {
+    font-size: clamp(24px, 3.6svh, 40px);
+  }
+
+  .clock {
+    margin-top: clamp(6px, 1.4svh, 20px);
+    font-size: clamp(64px, 11svh, 132px);
+  }
+
+  .steps {
+    height: auto;
+    margin-top: clamp(6px, 1.4svh, 18px);
+  }
+
+  .stepTitle {
+    font-size: clamp(38px, 5.8svh, 62px);
+  }
+
+  .stepText {
+    margin-top: clamp(4px, 0.8svh, 12px);
+    font-size: clamp(17px, 2.4svh, 21px);
+    line-height: 1.35;
+  }
+
+  .hint {
+    left: 5%;
+    bottom: 18px;
+  }
+}
+
+@media (scripting: none) {
+  .day .track {
+    display: none;
+  }
+
+  .day .pictures {
+    display: flex;
+  }
+}
