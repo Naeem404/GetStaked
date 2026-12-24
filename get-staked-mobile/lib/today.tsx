@@ -25,6 +25,8 @@ export interface Habit {
   /** What the photo should show. */
   hint: string;
   status: HabitStatus;
+  /** Photos sent today, whatever came of them. */
+  sent: number;
   /** Today's approved photo. */
   photo?: PhotoSource;
 }
@@ -69,6 +71,7 @@ interface TodayContextType {
   refresh: () => Promise<void>;
   /** Shows an approved photo at once, without waiting to reload. */
   markApproved: (poolId: string, photo: PhotoSource) => void;
+  /** Counts one more photo sent, and what came of it. */
   markStatus: (poolId: string, status: 'waiting' | 'retake') => void;
 }
 
@@ -147,6 +150,7 @@ async function load(userId: string, joinedAt: string): Promise<TodayData> {
         first_day: pool.first_day,
         hint: habitHint(pool),
         status: approved ? 'approved' : !latest ? 'todo' : latest === 'rejected' ? 'retake' : 'waiting',
+        sent: mine.length,
         photo: approved && photos[approved.image_url],
       };
     });
@@ -255,7 +259,9 @@ export function TodayProvider({ children }: { children: ReactNode }) {
       (now) =>
         now && {
           ...now,
-          habits: now.habits.map((habit) => (habit.poolId === poolId ? { ...habit, status } : habit)),
+          habits: now.habits.map((habit) =>
+            habit.poolId === poolId ? { ...habit, status, sent: habit.sent + 1 } : habit,
+          ),
         },
     );
   }, []);

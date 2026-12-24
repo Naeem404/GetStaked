@@ -6,8 +6,12 @@ export type Verdict =
   /** `decider` is who was asked. `checked` is false when the AI couldn't look at all. */
   | { status: 'waiting'; decider: string | null; checked: boolean }
   /** Today was already green, for example from another phone. */
-  | { status: 'already' };
+  | { status: 'already' }
+  /** This would have been the fourth photo today. */
+  | { status: 'limit' };
 
+/** Photos for one habit in one day. The database holds everyone to it. */
+export const PHOTOS_A_DAY = 3;
 const ANSWER_WITHIN_MS = 45_000;
 
 /**
@@ -27,6 +31,7 @@ export async function sendProof(
     .select('id')
     .single();
   if (error?.hint === 'already_done') return { status: 'already' };
+  if (error?.hint === 'three_a_day') return { status: 'limit' };
   if (error) throw error;
 
   let checked = false;

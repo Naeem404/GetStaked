@@ -22,7 +22,8 @@ import { useCoach } from '@/hooks/use-coach';
 import { useAuth } from '@/lib/auth-context';
 import { dayName, monthOf } from '@/lib/days';
 import { habitArt } from '@/lib/habits';
-import { useToday, type HabitStatus } from '@/lib/today';
+import { PHOTOS_A_DAY } from '@/lib/proofs';
+import { useToday, type Habit, type HabitStatus } from '@/lib/today';
 import type { Box } from './camera-panel';
 import { CameraIcon } from './nav-bar';
 
@@ -229,7 +230,7 @@ export function StreakPanel({ width, height, scroll, landed, onGridTop, onCamera
         <Pressable
           key={habit.poolId}
           accessibilityRole="button"
-          accessibilityLabel={`${habit.name}. ${SAYS[habit.status]}`}
+          accessibilityLabel={`${habit.name}. ${says(habit)}`}
           onPress={() => onCamera(habit.poolId)}
           style={[styles.row, i < habits.length - 1 && { borderBottomWidth: 1 }]}
         >
@@ -241,7 +242,7 @@ export function StreakPanel({ width, height, scroll, landed, onGridTop, onCamera
               {habit.name}
             </Body>
             <Body size={15} tint={color.sub}>
-              {SAYS[habit.status]}
+              {says(habit)}
             </Body>
           </View>
           <View
@@ -263,6 +264,9 @@ const SAYS: Record<HabitStatus, string> = {
   waiting: 'Waiting for a friend',
   retake: 'Needs a new photo',
 };
+
+const says = ({ status, sent }: Habit) =>
+  status === 'retake' && sent >= PHOTOS_A_DAY ? 'No tries left today' : SAYS[status];
 
 function Coach({ done, streak }: { done: boolean; streak: number }) {
   const { profile } = useAuth();
