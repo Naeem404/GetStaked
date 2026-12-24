@@ -1,7 +1,8 @@
 // @ts-nocheck: runs on Deno (Supabase Edge Functions), not Node.js
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { decide, prompt, waiting } from "./verdict.ts";
+import { fingerprint } from "./fingerprint.ts";
+import { decide, fromPrint, prompt, waiting } from "./verdict.ts";
 
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
 // Google retires these about once a year. Set GEMINI_MODEL to move on without a deploy.
@@ -53,7 +54,8 @@ Deno.serve(async (req: Request) => {
 
     let decision;
     try {
-      decision = await look(db, proof);
+      const photo = await download(db, proof);
+      decision = (await seenBefore(db, proof_id, photo)) ?? (await look(photo, proof));
     } catch (err) {
       console.error("AI check failed:", err);
       decision = waiting("The AI check isn’t available right now.");
@@ -89,16 +91,26 @@ Deno.serve(async (req: Request) => {
   }
 });
 
-async function look(db, proof) {
-  if (!GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is not set");
-
+async function download(db, proof) {
   // Only this player's own folder in our bucket. image_url is written by the app.
   const path = decodeURIComponent(proof.image_url.split("/proof-images/")[1]?.split("?")[0] ?? proof.image_url);
   if (!path.startsWith(`${proof.user_id}/`) || path.includes("..")) throw new Error("Photo is not in the player's folder");
   const { data: photo, error } = await db.storage.from("proof-images").download(path);
   if (error) throw error;
+  return { type: photo.type || "image/jpeg", bytes: new Uint8Array(await photo.arrayBuffer()) };
+}
 
-  const bytes = new Uint8Array(await photo.arrayBuffer());
+/** Comes before the AI, so a repeat costs nothing to check. */
+async function seenBefore(db, proofId, { bytes }) {
+  const { file, look } = await fingerprint(bytes);
+  const { data, error } = await db.rpc("check_photo_print", { p_proof_id: proofId, p_file_hash: file, p_look: look });
+  if (error) throw error;
+  return fromPrint(data);
+}
+
+async function look({ type, bytes }, proof) {
+  if (!GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is not set");
+
   let binary = "";
   for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
 
@@ -110,7 +122,7 @@ async function look(db, proof) {
       body: JSON.stringify({
         contents: [{
           parts: [
-            { inline_data: { mime_type: photo.type || "image/jpeg", data: btoa(binary) } },
+            { inline_data: { mime_type: type, data: btoa(binary) } },
             { text: prompt(proof.pools?.name ?? "Habit", proof.pools?.proof_description ?? "the habit being done") },
           ],
         }],

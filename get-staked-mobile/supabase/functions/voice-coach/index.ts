@@ -6,6 +6,7 @@ import { coachLine } from "./lines.ts";
 // Speaks the coach's line for right now. The words come from lines.ts, never from the
 // caller, so nobody can spend the voice credits on text of their own.
 
+const CLIPS_A_DAY = 20;
 const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY");
 
 // ElevenLabs voice IDs for each persona
@@ -48,12 +49,25 @@ Deno.serve(async (req: Request) => {
     const streak = Number.isInteger(sent) && sent >= 0 && sent < 10_000 ? sent : profile?.current_streak ?? 0;
     const message = coachLine(persona, moment, streak);
 
-    return reply({ message, audio: await speak(persona, message), persona });
+    return reply({ message, audio: (await hasClipsLeft(db, user.id)) ? await speak(persona, message) : null, persona });
   } catch (err) {
     console.error("voice-coach error:", err);
     return reply({ error: "Something went wrong" }, 500);
   }
 });
+
+/** Without a clear yes there's no clip, and the app uses the phone's own voice. */
+async function hasClipsLeft(db, userId: string): Promise<boolean> {
+  if (!ELEVENLABS_API_KEY) return false;
+  const { data, error } = await db.rpc("use_one", {
+    p_user_id: userId,
+    p_what: "voice",
+    p_most: CLIPS_A_DAY,
+    p_every: "1 day",
+  });
+  if (error) console.error("Could not count the clip:", error);
+  return data === true;
+}
 
 /** The line as base64 MP3, or null when there's no voice. The app then uses the phone's own. */
 async function speak(persona: string, text: string): Promise<string | null> {

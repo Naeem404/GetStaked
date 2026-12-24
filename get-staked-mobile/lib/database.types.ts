@@ -652,6 +652,21 @@ export type Database = {
         Args: { p_name: string; p_habit: string; p_days: number; p_friends: string[] }
         Returns: string
       }
+      find_people: {
+        Args: { p_text: string }
+        Returns: {
+          id: string
+          display_name: string | null
+          username: string | null
+          avatar_url: string | null
+          current_streak: number
+        }[]
+      }
+      refuse_friend: { Args: { p_request_id: string }; Returns: undefined }
+      get_review_twins: {
+        Args: Record<PropertyKey, never>
+        Returns: { review_id: string; image_url: string; day: string; same_player: boolean }[]
+      }
       get_reviews_waiting: {
         Args: Record<PropertyKey, never>
         Returns: {
