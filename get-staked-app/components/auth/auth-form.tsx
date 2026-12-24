@@ -93,7 +93,8 @@ function explain(error: { code?: string; message?: string }) {
   return error.message || "Something went wrong. Try again."
 }
 
-export function AuthForm({ initialMode }: { initialMode: AuthMode }) {
+/** `next` is where to go once they're in. */
+export function AuthForm({ initialMode, next }: { initialMode: AuthMode; next: string }) {
   const router = useRouter()
   const { signIn, signUp } = useAuth()
   const [mode, setMode] = useState(initialMode)
@@ -128,9 +129,9 @@ export function AuthForm({ initialMode }: { initialMode: AuthMode }) {
     [],
   )
 
-  function change(next: AuthMode, focus?: Field) {
+  function change(to: AuthMode, focus?: Field) {
     visit.current++
-    setMode(next)
+    setMode(to)
     setErrors(EMPTY)
     setAlert("")
     setStatus("idle")
@@ -209,7 +210,7 @@ export function AuthForm({ initialMode }: { initialMode: AuthMode }) {
     }
     setStatus("done")
     await wait(1300)
-    if (now === visit.current) router.push("/dashboard")
+    if (now === visit.current) router.push(next)
   }
 
   const input = (field: Field) => ({

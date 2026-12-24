@@ -8,7 +8,9 @@ export const metadata: Metadata = {
 
 const MODES: Record<string, AuthMode> = { signup: "up", reset: "reset" }
 
-export default async function AuthPage({ searchParams }: { searchParams: Promise<{ mode?: string | string[] }> }) {
-  const { mode } = await searchParams
-  return <AuthForm initialMode={MODES[String(mode)] ?? "in"} />
+export default async function AuthPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { mode, next } = await searchParams
+  // Only pages people can be sent to a link for, so nobody can be sent to another site.
+  const page = /^\/pools?(\/[\w-]+)?$/.test(String(next)) ? String(next) : "/dashboard"
+  return <AuthForm initialMode={MODES[String(mode)] ?? "in"} next={page} />
 }
