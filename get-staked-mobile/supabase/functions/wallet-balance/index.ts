@@ -1,6 +1,9 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const SOLANA_RPC_URL = Deno.env.get("SOLANA_RPC_URL") || "https://api.mainnet-beta.solana.com";
+// Devnet only. A mainnet address in the settings is ignored on purpose.
+const DEVNET = "https://api.devnet.solana.com";
+const configured = Deno.env.get("SOLANA_RPC_URL") ?? "";
+const SOLANA_RPC_URL = configured.includes("devnet") ? configured : DEVNET;
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {

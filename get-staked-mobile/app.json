@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "getstaked",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": false,
@@ -16,8 +16,8 @@
         "applinks:get-staked.vercel.app"
       ],
       "infoPlist": {
-        "NSCameraUsageDescription": "Get Staked needs camera access to capture daily proof photos for your stake pools.",
-        "NSPhotoLibraryUsageDescription": "Get Staked needs photo library access to select proof images.",
+        "NSCameraUsageDescription": "Get Staked uses your camera once a day, to take the photo that proves your habit.",
+        "NSPhotoLibraryUsageDescription": "Get Staked needs your photo library only when you choose to save or pick a photo.",
         "NSMicrophoneUsageDescription": "Get Staked may use the microphone for video proof recording.",
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -46,14 +46,17 @@
               "pathPrefix": "/"
             }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
     "web": {
       "output": "static",
       "favicon": "./assets/images/favicon.png",
-      "backgroundColor": "#0A0A0A"
+      "backgroundColor": "#F4F7FC"
     },
     "plugins": [
       "expo-router",
@@ -63,23 +66,32 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#0A0A0A"
+          "backgroundColor": "#F4F7FC"
         }
       ],
       "expo-secure-store",
       "expo-web-browser",
+      "expo-notifications",
       [
         "expo-camera",
         {
-          "cameraPermission": "Get Staked needs camera access to capture daily proof photos for your stake pools.",
+          "cameraPermission": "Get Staked uses your camera once a day, to take the photo that proves your habit.",
           "recordAudioAndroid": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Get Staked needs photo library access to select proof images.",
-          "cameraPermission": "Get Staked needs camera access to capture proof photos."
+          "photosPermission": "Get Staked needs your photo library only when you choose to save or pick a photo.",
+          "cameraPermission": "Get Staked uses your camera once a day, to take the photo that proves your habit."
+        }
+      ],
+      "expo-audio",
+      [
+        "expo-media-library",
+        {
+          "savePhotosPermission": "Get Staked saves a photo to your library only when you ask it to.",
+          "granularPermissions": []
         }
       ]
     ],

@@ -34,7 +34,7 @@ Get Staked is a mobile-first accountability app where users build daily habits, 
 
 **Solana's role.** Solana is used to distribute the sponsor's rewards transparently, so payouts can be checked on-chain. AI verification, friend reviews, streaks and leaderboards all stay. On-chain completion badges could be added later.
 
-> **Status:** this README describes the sponsor-funded product model. The existing database schema, Edge Functions and app screens (see the schema and structure sections below) still contain the earlier stake-and-pot implementation and are being migrated, so some table, column and screen names still say "stake", "pot" or "deposit".
+> **Status:** the mobile app uses this model, on Solana's devnet only. No real money moves until the vault has had a security review. The older web app and some table and column names still say "stake", "pot" or "deposit".
 
 Think **Snapchat streaks** meets **GitHub contribution graphs** meets **crypto wallet**.
 
@@ -42,18 +42,15 @@ Think **Snapchat streaks** meets **GitHub contribution graphs** meets **crypto w
 
 ## Features
 
-- **Sponsor-Funded SOL Rewards** — Pools are free to join. Each pool has a reward budget set aside by a sponsor, and users who meet the stated goal receive a fixed amount of SOL from it. Nobody pays to enter, and users who don't finish lose nothing.
-- **AI Proof Verification** — Submit daily photo proofs analyzed by Google Gemini 2.0 Flash vision. The AI determines if you actually did the work with confidence scoring and auto-approve/reject/review thresholds.
-- **Accountability Pools** — Join public pools or create private ones with friends. Each pool has a habit, sponsor, reward amount, duration, and max players. Meet the stated goal to receive your reward from the sponsor's budget.
-- **Snap-Style Streak Tracking** — Visual fire-based streak counter inspired by Snapchat. Flame intensity scales with streak length (flicker, embers, heat waves). Streak breaks trigger extinguish animations.
-- **GitHub-Style Habit Grid** — Contribution heatmap showing habit completion density over weeks. Orange intensity scales with daily proof count — the more consistent you are, the more "on fire" the grid looks.
-- **AI Voice Coach** — Persistent floating bubble on every screen. Three personas (Drill Sergeant, Hype Beast, Gentle Guide) powered by Gemini text generation + ElevenLabs text-to-speech.
-- **Friend Review System** — When AI confidence is uncertain (30–70%), proofs are routed to a pool member or friend for human review instead of auto-deciding.
-- **Social & Friends** — Search users by username, send/accept friend requests, invite friends to private pools, and compete on global + pool leaderboards.
-- **Global & Pool Leaderboards** — Ranked by streak length, verified proofs, and pools completed. Podium-style top 3 with full ranked list below.
-- **Transparent Reward Payouts on Solana** — Sponsor rewards are distributed in SOL so payouts can be verified on-chain via their transaction signatures. Full reward history per user.
-- **Pre-Seeded Pools** — 12 ready-made pools across fitness, health, education, wellness, productivity, and creative categories for immediate engagement.
-- **Dark-Only OLED UI** — Minimal, visual-first dark interface. Fire/gold accent palette. Glassmorphism cards. Designed mobile-first at 390×844.
+- **Free to Join** — Nobody pays to enter a pool, and nobody loses anything for missing a day.
+- **One Photo a Day** — Take a photo, watch the AI check it, and today's square turns green.
+- **AI Photo Check** — Google Gemini looks for the habit in the photo. If it isn't sure, or the check fails, a pool mate or friend decides.
+- **Streak Calendar** — One square per day, with every past photo behind it.
+- **Pools and Friends** — Join public pools, start private ones, add friends and nudge them.
+- **Coach** — Drill Sergeant, Hype Beast or Gentle Guide, spoken by ElevenLabs or the phone's own voice.
+- **Sponsored Challenges** — A sponsor sets a challenge and puts up a prize for every spot, so everyone who finishes gets paid. Empty spots and unwon prizes go back to the sponsor.
+- **Photos Stay Private** — Sponsors only see photos from players who said yes. The database enforces it.
+- **Pre-Seeded Pools** — 12 ready-made pools across fitness, health, education, wellness, productivity and creative categories.
 
 ---
 
@@ -66,15 +63,14 @@ Think **Snapchat streaks** meets **GitHub contribution graphs** meets **crypto w
 | **Framework** | React Native 0.81 via Expo SDK 54 (New Architecture) |
 | **Router** | Expo Router 6 (file-based routing) |
 | **Language** | TypeScript 5.9 |
-| **Styling** | NativeWind 4 (Tailwind CSS for React Native) |
+| **Styling** | React Native StyleSheet + react-native-svg drawings |
 | **Auth** | Supabase Auth (email/password) |
 | **Database** | Supabase (PostgreSQL + Row Level Security) |
 | **Wallet** | Phantom React Native SDK 1.0 + @solana/web3.js |
-| **Camera** | expo-camera + expo-image-picker |
-| **Audio** | expo-av (voice coach TTS playback) |
+| **Camera** | expo-camera |
+| **Audio** | expo-audio + expo-speech (coach's voice) |
 | **Animations** | react-native-reanimated 4 |
 | **Storage** | Supabase Storage (proof images) |
-| **Haptics** | expo-haptics |
 
 ### Web App (`get-staked-app/`)
 
@@ -103,10 +99,9 @@ Think **Snapchat streaks** meets **GitHub contribution graphs** meets **crypto w
 |-------|-----------|
 | **Database** | Supabase PostgreSQL with RLS on all tables |
 | **Edge Functions** | Supabase Edge Functions (Deno runtime) |
-| **AI Vision** | Google Gemini 2.0 Flash (proof image analysis) |
-| **AI Text** | Google Gemini (coach message generation) |
+| **AI Vision** | Google Gemini (photo check) |
 | **Voice TTS** | ElevenLabs API (coach audio) |
-| **Blockchain** | Solana (sponsor-funded SOL rewards, Phantom wallet) |
+| **Blockchain** | Solana devnet (sponsors' prizes in SOL or USDC, Phantom wallet) |
 | **Domain** | getstaked.ca (Vercel + GoDaddy DNS) |
 | **Web Hosting** | Vercel (web app) + Netlify (landing page) |
 
@@ -117,48 +112,12 @@ Think **Snapchat streaks** meets **GitHub contribution graphs** meets **crypto w
 ```
 GetStaked/
 ├── get-staked-mobile/              # React Native / Expo mobile app (primary)
-│   ├── app/
-│   │   ├── (tabs)/
-│   │   │   ├── _layout.tsx         # Bottom tab navigator (Home, Pools, Prove, Stats)
-│   │   │   ├── index.tsx           # Dashboard — streak hero + habit grid + active pools
-│   │   │   ├── pools.tsx           # Browse pools — filterable pool cards + create FAB
-│   │   │   ├── prove.tsx           # Camera proof submission → AI verification flow
-│   │   │   └── stats.tsx           # Full habit grid + leaderboard + stats cards
-│   │   ├── _layout.tsx             # Root stack navigator with AuthProvider
-│   │   ├── auth.tsx                # Sign in / sign up screen
-│   │   ├── create-pool.tsx         # Pool creation form with friend invites
-│   │   ├── pool-detail.tsx         # Pool detail — pot, members, leaderboard, join/prove
-│   │   ├── friends.tsx             # Search users, send/accept requests, manage friends
-│   │   ├── wallet.tsx              # Phantom wallet connect, SOL balance, transactions
-│   │   ├── settings.tsx            # Profile editing, coach persona, voice toggle
-│   │   ├── proof-reviews.tsx       # Review uncertain proofs from friends
-│   │   ├── congratulations.tsx     # Win celebration screen with share
-│   │   └── confirm-email.tsx       # Email confirmation handler
-│   ├── components/
-│   │   ├── coach-bubble.tsx        # Floating AI coach — Gemini text + ElevenLabs audio
-│   │   ├── habit-grid.tsx          # GitHub-style contribution heatmap
-│   │   ├── streak-counter.tsx      # Snap-style fire streak display
-│   │   └── icons.tsx               # Custom SVG icon components
-│   ├── hooks/
-│   │   ├── use-pools.ts            # Pool CRUD, join, invites, capacity checks
-│   │   ├── use-proofs.ts           # Proof submission → verify-proof Edge Function
-│   │   ├── use-stats.ts            # Habit grid data, streak calc, user stats
-│   │   ├── use-friends.ts          # Friend requests, search, pool invites
-│   │   ├── use-leaderboard.ts      # Global + pool leaderboard RPCs
-│   │   ├── use-coach.ts            # Voice coach — Gemini + ElevenLabs + expo-av
-│   │   └── use-lifelines.ts        # Streak save / lifeline mechanics
-│   ├── lib/
-│   │   ├── supabase.ts             # Supabase client (lazy singleton with Proxy)
-│   │   ├── auth-context.tsx        # AuthProvider — session, profile, wallet linking
-│   │   ├── wallet.ts               # Phantom helpers — save/remove wallet, SOL balance, tx recording
-│   │   └── database.types.ts       # Auto-generated TypeScript types from Supabase
-│   ├── edge-functions/
-│   │   └── verify-proof/index.ts   # Gemini vision — image → base64 → AI analysis → RPC
-│   ├── supabase/functions/
-│   │   ├── verify-proof/index.ts   # Deployed: AI proof verification
-│   │   ├── voice-coach/index.ts    # Deployed: Gemini text + ElevenLabs TTS
-│   │   ├── wallet-balance/index.ts # Deployed: Solana RPC balance fetch
-│   │   └── confirm-email/index.ts  # Deployed: Email confirmation handler
+│   ├── app/                        # One file per screen (home, pool, settings, sponsor, ...)
+│   ├── components/                 # Drawings, shared controls and parts of screens
+│   ├── hooks/                      # Loading data, the coach
+│   ├── lib/                        # Everything that talks to Supabase
+│   ├── supabase/migrations/        # Database changes, run oldest first
+│   ├── supabase/functions/         # verify-proof, voice-coach, vault, delete-account, ...
 │   ├── SETUP-DATABASE.sql          # Complete database setup (run once)
 │   ├── SEED-DEMO-DATA.sql          # Demo data for testing
 │   └── package.json
@@ -204,7 +163,7 @@ GetStaked/
 - **Node.js 18+** (tested with 22.x)
 - **npm** or **pnpm**
 - **Expo CLI** — `npx expo` (included with Expo SDK 54)
-- **Expo Go** or a development build on physical device / emulator
+- A development build on a phone or emulator (Phantom doesn't run in Expo Go)
 - **Supabase account** — [supabase.com](https://supabase.com) (free tier works)
 - **Phantom wallet** — [phantom.app](https://phantom.app) (mobile app for wallet connection)
 
@@ -212,9 +171,10 @@ GetStaked/
 
 | Key | Source | Used For |
 |-----|--------|----------|
-| `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com/apikey) | Proof image verification + coach text generation |
+| `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com/apikey) | Checking photos |
 | `ELEVENLABS_API_KEY` | [ElevenLabs](https://elevenlabs.io) | Voice coach text-to-speech audio |
-| `SOLANA_RPC_URL` *(optional)* | [Helius](https://helius.dev) / [QuickNode](https://quicknode.com) | Custom Solana RPC endpoint (defaults to mainnet-beta) |
+| `SOLANA_RPC_URL` *(optional)* | [Helius](https://helius.dev) / [QuickNode](https://quicknode.com) | Custom devnet RPC endpoint |
+| `VAULT_SECRET` | 32 or more random characters you make yourself | Sponsors' vaults. Keep a safe copy, and never commit it |
 
 ---
 
@@ -231,7 +191,8 @@ cd GetStaked
 
 1. Create a Supabase project at [supabase.com/dashboard](https://supabase.com/dashboard)
 2. Open the SQL Editor and run `get-staked-mobile/SETUP-DATABASE.sql` — this creates all tables, columns, RLS policies, RPC functions, triggers, and indexes in one idempotent script
-3. *(Optional)* Run `get-staked-mobile/SEED-DEMO-DATA.sql` to populate demo pools and test data
+3. Run each file in `get-staked-mobile/supabase/migrations/`, oldest first. They are safe to run twice
+4. *(Optional)* Run `get-staked-mobile/SEED-DEMO-DATA.sql` to populate demo pools and test data
 
 ### 3. Set Supabase secrets
 
@@ -240,7 +201,9 @@ In your Supabase dashboard → Project Settings → Edge Functions → Secrets:
 ```
 GEMINI_API_KEY=your-gemini-api-key
 ELEVENLABS_API_KEY=your-elevenlabs-api-key
-SOLANA_RPC_URL=https://api.mainnet-beta.solana.com   # optional
+VAULT_SECRET=32-or-more-random-characters
+SOLANA_RPC_URL=https://api.devnet.solana.com   # optional, devnet only
+GEMINI_MODEL=gemini-3.6-flash   # optional, for when Google retires a model
 ```
 
 ### 4. Mobile app setup
@@ -258,7 +221,7 @@ The Supabase URL and publishable key are already configured in `lib/supabase.ts`
 npx expo start
 ```
 
-Scan the QR code with Expo Go (iOS/Android) or press `a` for Android emulator / `i` for iOS simulator.
+Press `w` for a preview in the browser. For a phone, make a development build with `npx expo run:android` or `npx expo run:ios`. The [mobile README](get-staked-mobile/README.md) covers the Edge Functions and the vault.
 
 ### 6. Web app setup *(optional)*
 
@@ -297,6 +260,8 @@ All tables have **Row Level Security (RLS)** enabled.
 | `coach_messages` | AI coach messages — persona, trigger context, message text, audio flag |
 | `friendships` | Friend relationships — requester, addressee, status (pending/accepted) |
 | `pool_invites` | Pool invitations — pool, inviter, invitee, status |
+| `challenges` | Sponsored challenges — rule, prize, spots, vault address. Players can't read it |
+| `vault_payments` | Every payment out of a vault. Players can't read it |
 
 ### Key RPC Functions
 
@@ -321,19 +286,25 @@ All tables have **Row Level Security (RLS)** enabled.
 
 ## Supabase Edge Functions
 
-Four serverless functions deployed on Deno runtime:
+Serverless functions on the Deno runtime:
 
 ### `verify-proof`
-Receives a proof submission → fetches the image → converts to base64 → sends to **Gemini 2.0 Flash** with a strict verification prompt → parses confidence score → routes to one of three outcomes:
-- **Auto-approve** (confidence >= 70%) — calls `process_proof_verification` RPC
-- **Auto-reject** (confidence <= 30%) — calls RPC with rejected status
-- **Needs review** (30–70%) — creates a `proof_reviews` record and assigns a pool member or friend
+Receives a proof id → reads the photo and pool rules from the database → sends the photo to **Gemini** (`GEMINI_MODEL`) with a strict verification prompt → routes to one of three outcomes:
+- **Approve** — the AI is at least 70% sure the photo shows the habit
+- **Reject** — the AI is at least 70% sure it doesn't
+- **Wait for a person** — anything else, including a failed check or a missing key. A pool mate is asked first, then a friend. A photo is never approved because the check failed.
 
 ### `voice-coach`
-Generates contextual motivational messages using **Gemini** based on the user's stats, active persona, and trigger context. Converts the text to speech via **ElevenLabs** TTS API. Returns both text and audio.
+Speaks the coach's line for right now in the player's chosen voice, through **ElevenLabs**. The words come from `voice-coach/lines.ts`, which the app shows too. With no key or no answer, the app uses the phone's own voice.
 
 ### `wallet-balance`
-Fetches the SOL balance for a given public key using the **Solana JSON-RPC** (`getBalance`). Uses custom RPC URL if configured, otherwise defaults to mainnet-beta.
+Fetches the SOL balance for a given public key using the **Solana JSON-RPC** (`getBalance`). Devnet only: any other RPC URL is ignored.
+
+### `vault`
+Holds sponsors' prizes on Solana's **devnet**, pays the winners and gives back what wasn't won. The server holds the keys, so it needs a security review before real money.
+
+### `delete-account`
+Deletes a player's photos, data and login when they ask.
 
 ### `confirm-email`
 Handles email confirmation deep links from Supabase Auth.
@@ -345,23 +316,9 @@ Handles email confirmation deep links from Supabase Auth.
 ```
 ┌──────────────────────────────────────────────────────┐
 │                   Mobile App (Expo)                   │
-│         React Native + Expo Router + NativeWind       │
-│                                                       │
-│  ┌──────────┐  ┌──────────┐  ┌────────┐  ┌────────┐ │
-│  │Dashboard │  │  Pools   │  │ Prove  │  │ Stats  │ │
-│  │  Home    │  │ Browse   │  │ Camera │  │ Grid   │ │
-│  └────┬─────┘  └────┬─────┘  └───┬────┘  └───┬────┘ │
-│       │              │            │            │      │
-│  ┌────┴──────────────┴────────────┴────────────┴────┐ │
-│  │              Custom React Hooks                   │ │
-│  │  use-pools · use-proofs · use-stats · use-coach  │ │
-│  │  use-friends · use-leaderboard · use-lifelines   │ │
-│  └──────────────────┬───────────────────────────────┘ │
-│                     │                                  │
-│  ┌──────────────────┴───────────────────────────────┐ │
-│  │     Supabase Client + Auth Context + Wallet      │ │
-│  └──────────────────┬───────────────────────────────┘ │
-└─────────────────────┼────────────────────────────────┘
+│              React Native + Expo Router               │
+│  Friends · Pools · Camera · Streak · You · Sponsor    │
+└─────────────────────┬────────────────────────────────┘
                       │ HTTPS
                       ▼
 ┌─────────────────────────────────────────────────────┐
@@ -371,16 +328,17 @@ Handles email confirmation deep links from Supabase Auth.
 │  │            PostgreSQL Database                │   │
 │  │  profiles · pools · pool_members · proofs    │   │
 │  │  transactions · friendships · pool_invites   │   │
-│  │  daily_habits · activity_log · coach_messages│   │
+│  │  daily_habits · challenges · vault_payments  │   │
 │  │  ─────────────────────────────────────────── │   │
 │  │  RPC Functions · Triggers · RLS Policies     │   │
 │  └──────────────────────────────────────────────┘   │
 │                                                      │
 │  ┌──────────────────────────────────────────────┐   │
 │  │          Edge Functions (Deno)                │   │
-│  │  verify-proof ──→ Google Gemini 2.0 Flash    │   │
-│  │  voice-coach  ──→ Gemini + ElevenLabs TTS    │   │
-│  │  wallet-balance ──→ Solana JSON-RPC          │   │
+│  │  verify-proof ──→ Google Gemini              │   │
+│  │  voice-coach  ──→ ElevenLabs                 │   │
+│  │  vault · wallet-balance ──→ Solana devnet    │   │
+│  │  delete-account                              │   │
 │  │  confirm-email                               │   │
 │  └──────────────────────────────────────────────┘   │
 │                                                      │
@@ -404,7 +362,7 @@ Handles email confirmation deep links from Supabase Auth.
 
 1. **Connect Wallet** — Sign in with email, then connect your Phantom wallet so you can receive SOL rewards
 2. **Join a Pool** — Browse habit pools (fitness, reading, coding, etc.). Joining is free: no deposit, no stake.
-3. **Submit Proof** — Take a daily photo. The AI (Gemini 2.0 Flash) analyzes the image against the pool's habit description and returns a confidence-scored verdict.
+3. **Submit Proof** — Take a daily photo. Google Gemini checks it against what the pool asks for. If it isn't sure, a person decides.
 4. **Earn Rewards** — Meet the pool's stated goal and receive a fixed amount of SOL from the sponsor's budget. Users who don't complete the challenge lose no money, and no one's entry money funds another person's reward.
 
 ---
@@ -434,7 +392,7 @@ Set these in Supabase Dashboard → Project Settings → Edge Functions:
 ```
 GEMINI_API_KEY=your-google-ai-studio-key
 ELEVENLABS_API_KEY=your-elevenlabs-key
-SOLANA_RPC_URL=https://api.mainnet-beta.solana.com  # optional
+SOLANA_RPC_URL=https://api.devnet.solana.com  # optional, devnet only
 ```
 
 ---
@@ -453,9 +411,9 @@ SOLANA_RPC_URL=https://api.mainnet-beta.solana.com  # optional
 
 ## Resilience
 
-- **AI unavailable** — If Gemini API key is missing or API errors, proofs are auto-approved with a fallback message
+- **AI unavailable** — If the Gemini key is missing, the API errors or the answer is unclear, the photo waits for another person to decide. Nothing is ever approved automatically
 - **Wallet not connected** — Everything except receiving rewards works without a wallet. Users can browse pools, view leaderboards, and track streaks
-- **Edge Function errors** — RPC calls have direct-insert fallbacks. The wallet-balance function falls back to mainnet if custom RPC fails
+- **Edge Function errors** — RPC calls have direct-insert fallbacks. The wallet-balance function only ever talks to devnet
 - **Streak calculation** — Both RPC-based persistence and client-side calculation with `.maybeSingle()` for first-day edge cases
 
 ---
