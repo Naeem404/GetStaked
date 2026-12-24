@@ -1,27 +1,12 @@
-import { Navbar } from "@/components/navbar"
-import { Hero } from "@/components/hero"
-import { HowItWorks } from "@/components/how-it-works"
-import { LivePools } from "@/components/live-pools"
-import { Leaderboard } from "@/components/leaderboard"
-import { Features } from "@/components/features"
-import { VoiceCoach } from "@/components/voice-coach"
-import { StreakHeatmap } from "@/components/streak-heatmap"
-import { CtaSection } from "@/components/cta-section"
-import { Footer } from "@/components/footer"
+import type { Metadata } from "next"
+import { LandingPage } from "@/components/landing/landing-page"
+
+export const metadata: Metadata = {
+  title: "Get Staked: Pics or it didn’t happen",
+  description:
+    "Build a daily streak with photo proof. It’s free to join, and when you reach the goal, a sponsor pays you in SOL.",
+}
 
 export default function Home() {
-  return (
-    <main className="min-h-screen bg-background">
-      <Navbar />
-      <Hero />
-      <HowItWorks />
-      <LivePools />
-      <Leaderboard />
-      <VoiceCoach />
-      <StreakHeatmap />
-      <Features />
-      <CtaSection />
-      <Footer />
-    </main>
-  )
+  return <LandingPage />
 }
