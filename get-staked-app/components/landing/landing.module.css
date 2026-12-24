@@ -1,0 +1,624 @@
+/* Landing page only. Nothing here reaches the signed-in app. */
+
+.page {
+  --display: var(--font-sofia-condensed), "Sofia Sans Extra Condensed", sans-serif;
+  --ink: #1b2033;
+  --paper: #f4f7fc;
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sofia), "Sofia Sans", sans-serif;
+  font-size: 17px;
+  line-height: normal;
+}
+
+.page a:hover {
+  text-decoration: underline;
+}
+
+.page :is(a, button, summary):focus-visible {
+  outline: 3px solid #1c7369;
+  outline-offset: 3px;
+}
+
+/* ---------- Shared pieces ---------- */
+
+.section {
+  padding: 88px 5%;
+}
+
+.inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 44px 6%;
+  align-items: center;
+}
+
+.title {
+  margin: 0;
+  font: 800 clamp(50px, 6.4vw, 84px) / 0.9 var(--display);
+}
+
+.lead {
+  margin: 20px 0 0;
+  max-width: 31em;
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.button {
+  display: inline-block;
+  padding: 16px 26px;
+  background: #d32f3b;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 44px;
+  padding: 20px 5%;
+}
+
+.logo {
+  font: 800 34px/1.2 var(--display);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+}
+
+.nav a {
+  padding: 10px 0;
+}
+
+/* Keeps all five links on one line on phones. */
+@media (max-width: 480px) {
+  .nav {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: 4px 10px;
+    font-size: 16px;
+  }
+}
+
+/* ---------- Opening, still ---------- */
+
+.opening {
+  position: relative;
+  min-height: 800px;
+  overflow: hidden;
+}
+
+.openingRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 36px 4%;
+  padding: 0 5%;
+}
+
+.openingText {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 400px;
+  min-width: 0;
+  padding: 44px 0 60px;
+}
+
+.heroTitle {
+  margin: 0;
+  font: 800 clamp(84px, 13vw, 168px) / 0.84 var(--display);
+  white-space: nowrap;
+}
+
+.heroLead {
+  margin: 32px 0 30px;
+  max-width: 26em;
+  font-size: 21px;
+  line-height: 1.5;
+}
+
+.reel {
+  position: relative;
+  flex: 1 1 460px;
+  min-width: 0;
+  min-height: 640px;
+}
+
+.film {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -290px;
+  display: flex;
+  gap: 12px;
+  max-width: 640px;
+  padding: 0 12px;
+  background: var(--ink);
+  transform: rotate(4deg);
+}
+
+.holes {
+  flex: none;
+  width: 20px;
+  background: repeating-linear-gradient(180deg, var(--paper) 0 15px, var(--ink) 15px 33px);
+}
+
+.filmFrames {
+  flex: 1;
+  min-width: 0;
+}
+
+.filmFrame {
+  aspect-ratio: 6/5;
+}
+
+.filmFrameToday {
+  position: relative;
+  aspect-ratio: 32/30;
+}
+
+.filmNumber {
+  padding: 8px 2px;
+  color: #f6b545;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+@media (max-width: 940px) {
+  .reel {
+    margin: 0 -5.5%;
+    overflow: hidden;
+  }
+}
+
+/* The nav wraps under the logo before it can run onto the film. */
+@media (min-width: 941px) and (max-width: 1240px) {
+  .opening .header {
+    max-width: 50%;
+  }
+}
+
+/* ---------- Streak, still ---------- */
+
+.streak {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.streakText {
+  flex: 1 1 380px;
+  min-width: 0;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 36px;
+  margin-top: 32px;
+  font-size: 18px;
+}
+
+.statNumber {
+  font: 800 64px/0.85 var(--display);
+}
+
+.statStreak {
+  color: #5be88c;
+}
+
+.streakGrid {
+  flex: 1 1 440px;
+  min-width: 0;
+  max-width: 560px;
+  margin-left: auto;
+}
+
+.gridEnds {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+
+.gridDrawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.gridKey {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 18px;
+  font-size: 15px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendSquare {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.sampleNote {
+  margin: 0;
+  color: #b4bcd6;
+}
+
+/* ---------- Opening to streak, pinned ---------- */
+
+.filmTrack {
+  display: none;
+  height: calc(100lvh + 3200px);
+}
+
+/*
+ * The stage is as tall as the screen gets once a phone's address bar slides away, so nothing shows
+ * underneath it. The scene itself is laid out in the smaller size that is always visible.
+ */
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+  background: var(--paper);
+  container-type: inline-size;
+}
+
+/*
+ * --u is one unit of the design's 1280 x 800 canvas. Text and scene share it, so they keep their
+ * proportions on every screen. --m is the side margin, matching the 1200px column further down.
+ */
+.stageUnits {
+  --column: min(90cqw, max(1200px, 92.16svh));
+  --u: min(var(--column) / 1152, 100svh / 800);
+  --m: calc((100cqw - var(--column)) / 2);
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+}
+
+.stageHero {
+  position: absolute;
+  inset: 0;
+}
+
+.stageHero .header {
+  gap: 4px calc(44 * var(--u));
+  font-size: clamp(14px, calc(17 * var(--u)), 17px);
+}
+
+.stageHero .logo {
+  font-size: min(34px, calc(34 * var(--u)));
+}
+
+.stageHero .nav {
+  gap: 4px calc(26 * var(--u));
+}
+
+.stageHeroText {
+  position: absolute;
+  left: 5cqw;
+  top: calc(50svh - 275.2 * var(--u));
+  width: calc(540 * var(--u));
+}
+
+.stageHeroText .heroTitle {
+  font-size: calc(166.4 * var(--u));
+}
+
+.stageHeroText .heroLead {
+  margin: calc(32 * var(--u)) 0 calc(30 * var(--u));
+  max-width: 24em;
+  font-size: max(17px, calc(21 * var(--u)));
+}
+
+.scene {
+  position: absolute;
+  right: calc(var(--m) - 64 * var(--u));
+  top: calc(50svh - 400 * var(--u));
+  width: calc(1280 * var(--u));
+  height: calc(800 * var(--u));
+  pointer-events: none;
+}
+
+.sceneDrawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sceneFrame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(495 * var(--u));
+  height: calc(464 * var(--u));
+  margin: calc(-232 * var(--u)) 0 0 calc(-247.5 * var(--u));
+}
+
+.sceneFrameBox {
+  position: absolute;
+  overflow: hidden;
+}
+
+.sceneFrameGreen {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.sceneFrameLabel {
+  position: absolute;
+  left: 2px;
+  top: 100%;
+  color: #f6b545;
+  font-size: calc(15 * var(--u));
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.stageStreak {
+  display: contents;
+}
+
+.gridSpace {
+  display: none;
+}
+
+.stageStreakText,
+.stageGridEnds,
+.stageGridKey {
+  position: absolute;
+  color: var(--paper);
+  pointer-events: none;
+}
+
+.stageStreakText {
+  left: var(--m);
+  top: calc(50svh - 210 * var(--u));
+  width: calc(523 * var(--u));
+}
+
+.stageTitle {
+  margin: 0;
+  font: 800 calc(81.9 * var(--u)) / 0.9 var(--display);
+}
+
+.lineMask {
+  display: block;
+  margin: -0.098em 0 -0.122em;
+  padding: 0.098em 0 0.122em;
+  overflow: hidden;
+}
+
+.line {
+  display: block;
+  transform: translateY(112%);
+}
+
+.rise {
+  opacity: 0;
+}
+
+.stageLead {
+  margin: calc(20 * var(--u)) 0 0;
+  max-width: 31em;
+  font-size: max(16px, calc(19 * var(--u)));
+  line-height: 1.5;
+}
+
+.stageStats {
+  display: flex;
+  gap: calc(36 * var(--u));
+  margin-top: calc(32 * var(--u));
+  font-size: max(16px, calc(18 * var(--u)));
+}
+
+.stageStatNumber {
+  font: 800 calc(64 * var(--u)) / 0.85 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.stageGridEnds,
+.stageGridKey {
+  right: var(--m);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: calc(560 * var(--u));
+}
+
+.stageGridEnds {
+  top: calc(50svh - 145 * var(--u));
+  font-size: max(14px, calc(16 * var(--u)));
+}
+
+.stageGridKey {
+  top: calc(50svh + 96 * var(--u));
+  font-size: max(14px, calc(15 * var(--u)));
+}
+
+/* ---------- Which version shows ---------- */
+
+/* Keep these two in step with WIDE_QUERY and STACKED_QUERY in use-scroll-scene.ts. */
+@media (min-width: 1000px) and (min-height: 560px) and (min-aspect-ratio: 21/20) and (prefers-reduced-motion: no-preference) {
+  .still {
+    display: none;
+  }
+
+  .filmTrack {
+    display: block;
+  }
+
+  .streakAnchor {
+    scroll-margin-top: 100lvh;
+  }
+}
+
+/* Phones and upright tablets: text on top, scene below. */
+@media (min-width: 340px) and (min-height: 500px) and (max-aspect-ratio: 1049/1000) and (prefers-reduced-motion: no-preference) {
+  .still {
+    display: none;
+  }
+
+  .filmTrack {
+    display: block;
+    height: calc(100lvh + 2400px);
+  }
+
+  /* "Streaks" lands on the finished grid, one screen above the end of the track. */
+  .streakAnchor {
+    scroll-margin-top: 100lvh;
+  }
+
+  .stageHero .header {
+    gap: 0 44px;
+    padding: 10px 5% 0;
+    font-size: 17px;
+  }
+
+  .stageHero .logo {
+    font-size: 32px;
+  }
+
+  .stageHero .nav {
+    gap: 4px 26px;
+  }
+
+  .stageHeroText {
+    position: static;
+    width: auto;
+    padding: clamp(10px, 2.4svh, 40px) 5% 0;
+  }
+
+  .stageHeroText .heroTitle {
+    font-size: clamp(56px, min(23vw, 11.8svh), 168px);
+  }
+
+  .stageHeroText .heroLead {
+    margin: clamp(12px, 2.4svh, 28px) 0 clamp(14px, 2.6svh, 28px);
+    max-width: 26em;
+    font-size: clamp(17px, 2.4svh, 21px);
+    line-height: 1.42;
+  }
+
+  .stageHeroText .button {
+    padding: 14px 24px;
+  }
+
+  .scene {
+    left: 0;
+    right: auto;
+    top: 0;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .stageUnits[data-ready] .scene {
+    opacity: 1;
+  }
+
+  .stageStreak {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 5%;
+    pointer-events: none;
+  }
+
+  .stageStreakText,
+  .stageGridEnds,
+  .stageGridKey {
+    position: static;
+    width: auto;
+  }
+
+  .stageTitle {
+    font-size: clamp(44px, min(13.5vw, 8svh), 96px);
+  }
+
+  .stageLead {
+    margin-top: clamp(10px, 2svh, 20px);
+    font-size: clamp(16px, 2.4svh, 21px);
+    line-height: 1.45;
+  }
+
+  .stageStats {
+    gap: 28px;
+    margin-top: clamp(14px, 2.8svh, 32px);
+    font-size: 17px;
+  }
+
+  .stageStatNumber {
+    font-size: clamp(48px, 8svh, 72px);
+  }
+
+  .stageGridEnds {
+    margin-top: clamp(16px, 4svh, 48px);
+    font-size: 15px;
+  }
+
+  .gridSpace {
+    display: block;
+    flex: none;
+    margin: 10px 0 14px;
+    aspect-ratio: 370.5 / 115.5;
+  }
+
+  .stageGridKey {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .stageHero .nav {
+    gap: 4px 10px;
+    font-size: 16px;
+  }
+}
+
+/* Without JavaScript nothing can move, so show the still sections. */
+@media (scripting: none) {
+  .page .still {
+    display: block;
+  }
+
+  .page .filmTrack {
+    display: none;
+  }
+
+  .page .streakAnchor {
+    scroll-margin-top: 0;
+  }
+}
