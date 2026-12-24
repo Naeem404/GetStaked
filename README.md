@@ -5,7 +5,7 @@
 <h1 align="center">Get Staked — Accountability Meets Crypto</h1>
 
 <p align="center">
-  <strong>Stake real SOL on your habits. AI verifies your proof. Winners split the pot.</strong>
+  <strong>Join free. Build your streak. AI verifies your proof. Sponsors fund the SOL rewards.</strong>
 </p>
 
 <p align="center">
@@ -28,7 +28,13 @@
 
 ---
 
-Get Staked is a mobile-first accountability app where users **stake real Solana (SOL)** on their daily habits, join competitive pools with friends, submit photo proof verified by **Google Gemini AI**, and earn rewards for staying consistent. An **AI voice coach** powered by ElevenLabs keeps you motivated. Break your streak and lose your stake — complete it and split the losers' money.
+Get Staked is a mobile-first accountability app where users build daily habits, join challenge pools with friends, and submit photo proof verified by **Google Gemini AI**. An **AI voice coach** powered by ElevenLabs keeps you motivated.
+
+**How the money works.** Users join a pool without paying or staking money. They submit proof and build their streaks as before. At the end, the app awards a fixed amount of SOL from a sponsor's budget to users who meet the stated goal. Users who do not complete the challenge lose no money, and no one's entry money funds another person's reward.
+
+**Solana's role.** Solana is used to distribute the sponsor's rewards transparently, so payouts can be checked on-chain. AI verification, friend reviews, streaks and leaderboards all stay. On-chain completion badges could be added later.
+
+> **Status:** this README describes the sponsor-funded product model. The existing database schema, Edge Functions and app screens (see the schema and structure sections below) still contain the earlier stake-and-pot implementation and are being migrated, so some table, column and screen names still say "stake", "pot" or "deposit".
 
 Think **Snapchat streaks** meets **GitHub contribution graphs** meets **crypto wallet**.
 
@@ -36,16 +42,16 @@ Think **Snapchat streaks** meets **GitHub contribution graphs** meets **crypto w
 
 ## Features
 
-- **SOL Staking** — Connect your Phantom wallet and stake real SOL in habit pools. Money on the line makes habits stick.
+- **Sponsor-Funded SOL Rewards** — Pools are free to join. Each pool has a reward budget set aside by a sponsor, and users who meet the stated goal receive a fixed amount of SOL from it. Nobody pays to enter, and users who don't finish lose nothing.
 - **AI Proof Verification** — Submit daily photo proofs analyzed by Google Gemini 2.0 Flash vision. The AI determines if you actually did the work with confidence scoring and auto-approve/reject/review thresholds.
-- **Accountability Pools** — Join public pools or create private ones with friends. Each pool has a habit, stake amount, duration, and max players. Complete your streak to earn your share of the pot.
+- **Accountability Pools** — Join public pools or create private ones with friends. Each pool has a habit, sponsor, reward amount, duration, and max players. Meet the stated goal to receive your reward from the sponsor's budget.
 - **Snap-Style Streak Tracking** — Visual fire-based streak counter inspired by Snapchat. Flame intensity scales with streak length (flicker, embers, heat waves). Streak breaks trigger extinguish animations.
 - **GitHub-Style Habit Grid** — Contribution heatmap showing habit completion density over weeks. Orange intensity scales with daily proof count — the more consistent you are, the more "on fire" the grid looks.
 - **AI Voice Coach** — Persistent floating bubble on every screen. Three personas (Drill Sergeant, Hype Beast, Gentle Guide) powered by Gemini text generation + ElevenLabs text-to-speech.
 - **Friend Review System** — When AI confidence is uncertain (30–70%), proofs are routed to a pool member or friend for human review instead of auto-deciding.
 - **Social & Friends** — Search users by username, send/accept friend requests, invite friends to private pools, and compete on global + pool leaderboards.
 - **Global & Pool Leaderboards** — Ranked by streak length, verified proofs, and pools completed. Podium-style top 3 with full ranked list below.
-- **Solana Transactions** — On-chain SOL deposits recorded to Supabase with transaction signatures. Full transaction history per user.
+- **Transparent Reward Payouts on Solana** — Sponsor rewards are distributed in SOL so payouts can be verified on-chain via their transaction signatures. Full reward history per user.
 - **Pre-Seeded Pools** — 12 ready-made pools across fitness, health, education, wellness, productivity, and creative categories for immediate engagement.
 - **Dark-Only OLED UI** — Minimal, visual-first dark interface. Fire/gold accent palette. Glassmorphism cards. Designed mobile-first at 390×844.
 
@@ -100,7 +106,7 @@ Think **Snapchat streaks** meets **GitHub contribution graphs** meets **crypto w
 | **AI Vision** | Google Gemini 2.0 Flash (proof image analysis) |
 | **AI Text** | Google Gemini (coach message generation) |
 | **Voice TTS** | ElevenLabs API (coach audio) |
-| **Blockchain** | Solana (SOL staking, Phantom wallet) |
+| **Blockchain** | Solana (sponsor-funded SOL rewards, Phantom wallet) |
 | **Domain** | getstaked.ca (Vercel + GoDaddy DNS) |
 | **Web Hosting** | Vercel (web app) + Netlify (landing page) |
 
@@ -396,10 +402,10 @@ Handles email confirmation deep links from Supabase Auth.
 
 ## How It Works
 
-1. **Connect Wallet** — Sign in with email, then connect your Phantom wallet to enable SOL staking
-2. **Join a Pool** — Browse habit pools (fitness, reading, coding, etc.) or create your own. Stake SOL to commit.
+1. **Connect Wallet** — Sign in with email, then connect your Phantom wallet so you can receive SOL rewards
+2. **Join a Pool** — Browse habit pools (fitness, reading, coding, etc.). Joining is free: no deposit, no stake.
 3. **Submit Proof** — Take a daily photo. The AI (Gemini 2.0 Flash) analyzes the image against the pool's habit description and returns a confidence-scored verdict.
-4. **Earn Rewards** — Complete your streak and split the pot. Users who break their streak lose their stake to the winners.
+4. **Earn Rewards** — Meet the pool's stated goal and receive a fixed amount of SOL from the sponsor's budget. Users who don't complete the challenge lose no money, and no one's entry money funds another person's reward.
 
 ---
 
@@ -448,7 +454,7 @@ SOLANA_RPC_URL=https://api.mainnet-beta.solana.com  # optional
 ## Resilience
 
 - **AI unavailable** — If Gemini API key is missing or API errors, proofs are auto-approved with a fallback message
-- **Wallet not connected** — All non-staking features work without a wallet. Users can browse pools, view leaderboards, and track streaks
+- **Wallet not connected** — Everything except receiving rewards works without a wallet. Users can browse pools, view leaderboards, and track streaks
 - **Edge Function errors** — RPC calls have direct-insert fallbacks. The wallet-balance function falls back to mainnet if custom RPC fails
 - **Streak calculation** — Both RPC-based persistence and client-side calculation with `.maybeSingle()` for first-day edge cases
 
