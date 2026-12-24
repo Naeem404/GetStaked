@@ -1,0 +1,3 @@
+/** The red pencil's circle, on a 520 x 520 canvas. */
+export const PENCIL_RING =
+  'M318 28C150 4 26 100 30 266C34 436 170 502 296 493C440 483 508 360 492 226C478 98 372 20 214 44C196 47 182 52 170 60';
