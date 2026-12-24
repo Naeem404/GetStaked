@@ -1,154 +1,80 @@
-import { useState, useCallback, useRef } from 'react';
-import { Audio } from 'expo-av';
+import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import { File, Paths } from 'expo-file-system';
+import * as Speech from 'expo-speech';
 import { decode } from 'base64-arraybuffer';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/lib/auth-context';
+import { coachLine, type Moment, type Persona } from '@/supabase/functions/voice-coach/lines';
 
-export type CoachPersona = 'drill_sergeant' | 'hype_beast' | 'gentle_guide';
-export type CoachTrigger =
-  | 'morning_reminder'
-  | 'streak_broken'
-  | 'proof_verified'
-  | 'proof_rejected'
-  | 'pool_won'
-  | 'pool_joined'
-  | 'milestone_streak'
-  | 'idle_reminder'
-  | 'someone_failed';
+// How each coach sounds when the phone's own voice has to stand in.
+const PHONE_VOICE: Record<Persona, { rate: number; pitch: number }> = {
+  drill_sergeant: { rate: 1, pitch: 0.75 },
+  hype_beast: { rate: 1.12, pitch: 1.15 },
+  gentle_guide: { rate: 0.88, pitch: 1 },
+};
 
-interface CoachResponse {
-  message: string;
-  audio: string | null;
-  persona: CoachPersona;
-  trigger: string;
+/** The coach's line for right now, and a way to hear it. */
+export function useCoach(persona: Persona, moment: Moment, streak: number) {
+  const line = coachLine(persona, moment, streak);
+  const [speaking, setSpeaking] = useState(false);
+  const player = useRef<AudioPlayer | null>(null);
+  // Each line is made once, then played from the phone.
+  const made = useRef<{ line: string; uri: string } | null>(null);
+  const turn = useRef(0);
+
+  const stop = useCallback(() => {
+    turn.current++;
+    player.current?.remove();
+    player.current = null;
+    Speech.stop();
+    setSpeaking(false);
+  }, []);
+  useEffect(() => stop, [stop, line]);
+
+  async function toggle() {
+    if (speaking) return stop();
+    const mine = ++turn.current;
+    setSpeaking(true);
+    try {
+      if (made.current?.line !== line) {
+        const { data, error } = await supabase.functions.invoke('voice-coach', {
+          body: { persona, moment, streak },
+        });
+        // An older version of the function says something else. Speak what's on screen instead.
+        if (error || !data?.audio || data.message !== line) throw error ?? new Error('No voice');
+        made.current = { line, uri: save(data.audio) };
+      }
+      if (mine !== turn.current) return;
+      await setAudioModeAsync({ playsInSilentMode: true });
+      const next = createAudioPlayer({ uri: made.current.uri });
+      player.current = next;
+      next.addListener('playbackStatusUpdate', (status) => {
+        if (status.didJustFinish) stop();
+      });
+      next.play();
+    } catch {
+      if (mine !== turn.current) return;
+      const done = () => {
+        if (mine === turn.current) setSpeaking(false);
+      };
+      Speech.speak(line, {
+        language: 'en-US',
+        ...PHONE_VOICE[persona],
+        onDone: done,
+        onStopped: done,
+        onError: done,
+      });
+    }
+  }
+
+  return { line, speaking, toggle };
 }
 
-export function useCoach() {
-  const { user, profile } = useAuth();
-  const [message, setMessage] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const soundRef = useRef<Audio.Sound | null>(null);
-  const tempFileRef = useRef<File | null>(null);
-
-  const getCoachMessage = useCallback(async (
-    trigger: CoachTrigger,
-    context?: Record<string, any>,
-    personaOverride?: CoachPersona,
-  ): Promise<CoachResponse | null> => {
-    if (!user) return null;
-
-    setLoading(true);
-    try {
-      const persona = personaOverride || (profile?.coach_persona as CoachPersona) || 'drill_sergeant';
-
-      const { data, error: fnError } = await supabase.functions.invoke('voice-coach', {
-        body: {
-          user_id: user.id,
-          persona,
-          trigger,
-          context,
-        },
-      });
-
-      if (fnError) {
-        console.error('Voice coach error:', fnError);
-        return null;
-      }
-
-      if (!data) {
-        console.warn('Voice coach returned no data');
-        return null;
-      }
-      setMessage(data.message);
-
-      // Play audio if available and voice is enabled
-      if (data.audio && (profile as any)?.coach_voice_enabled !== false) {
-        await playAudio(data.audio);
-      }
-
-      return data;
-    } catch (err) {
-      console.error('Coach error:', err);
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  }, [user, profile]);
-
-  const playAudio = async (base64Audio: string) => {
-    try {
-      // Stop any currently playing audio
-      if (soundRef.current) {
-        try {
-          await soundRef.current.stopAsync();
-          await soundRef.current.unloadAsync();
-        } catch {
-          // ignore cleanup errors
-        }
-        soundRef.current = null;
-      }
-
-      // Clean up previous temp file
-      if (tempFileRef.current?.exists) {
-        try { tempFileRef.current.delete(); } catch { /* ignore */ }
-      }
-
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: false,
-        playsInSilentModeIOS: true,
-        staysActiveInBackground: false,
-      });
-
-      // Decode base64 → bytes → write to temp file (expo-file-system v19 API)
-      const arrayBuffer = decode(base64Audio);
-      const bytes = new Uint8Array(arrayBuffer);
-
-      const tempFile = new File(Paths.cache, `coach_audio_${Date.now()}.mp3`);
-      tempFile.write(bytes);
-      tempFileRef.current = tempFile;
-
-      const fileUri = tempFile.uri;
-      const { sound: newSound } = await Audio.Sound.createAsync(
-        { uri: fileUri },
-        { shouldPlay: true }
-      );
-
-      soundRef.current = newSound;
-      setPlaying(true);
-
-      newSound.setOnPlaybackStatusUpdate((status) => {
-        if ('didJustFinish' in status && status.didJustFinish) {
-          setPlaying(false);
-          // Clean up temp file in background
-          try { tempFile.delete(); } catch { /* ignore */ }
-        }
-      });
-    } catch (err) {
-      console.error('Audio playback error:', err);
-      setPlaying(false);
-    }
-  };
-
-  const stopAudio = useCallback(async () => {
-    if (soundRef.current) {
-      try {
-        await soundRef.current.stopAsync();
-        await soundRef.current.unloadAsync();
-      } catch {
-        // ignore
-      }
-      soundRef.current = null;
-      setPlaying(false);
-    }
-  }, []);
-
-  return {
-    message,
-    loading,
-    playing,
-    getCoachMessage,
-    stopAudio,
-  };
+function save(audio: string): string {
+  if (Platform.OS === 'web') return `data:audio/mpeg;base64,${audio}`;
+  // A new name each time, or the player may replay the old line.
+  const file = new File(Paths.cache, `coach-${Date.now()}.mp3`);
+  file.write(new Uint8Array(decode(audio)));
+  return file.uri;
 }
