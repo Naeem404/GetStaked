@@ -1,6 +1,6 @@
 # Get Staked — Web App
 
-The Next.js web app for Get Staked at [getstaked.ca](https://getstaked.ca): the landing page, log in, and the signed-in pages (your streak, pools and the leaderboard). Joining is free, and players never pay or lose money. Photos are taken in the phone app. It also hosts the `.well-known` routes for **iOS Universal Links** and **Android App Links**.
+The Next.js web app for Get Staked at [getstaked.ca](https://getstaked.ca): the landing page, log in, and the signed-in pages (your streak, pools and the leaderboard). Joining is free, and players never pay or lose money. Photos, friends, private pools, sponsors and deleting an account are only in the phone app. It also hosts the `.well-known` routes for **iOS Universal Links** and **Android App Links**.
 
 > **Back to root:** [../README.md](../README.md)
 
@@ -40,10 +40,11 @@ The app will be available at `http://localhost:3000` (Turbopack dev server).
 |-------|------|-------------|
 | `/` | `app/page.tsx` | Landing page. `/?pool=ID`, the link sponsors share, opens that pool |
 | `/auth` | `app/auth/page.tsx` | Log in, sign up and password reset. `next` brings people back to `/pools` or a pool |
-| `/dashboard` | `app/dashboard/page.tsx` | Your streak, the month, today's habits and rewards |
-| `/pools` | `app/pools/page.tsx` | Pools you can join, the ones you're in, and invites |
-| `/pool/[id]` | `app/pool/[id]/page.tsx` | One pool: what counts, the reward, your days, and who's ahead |
+| `/dashboard` | `app/dashboard/page.tsx` | Your streak, the month, and today's habits |
+| `/pools` | `app/pools/page.tsx` | Public pools you can join, and the ones you're in |
+| `/pool/[id]` | `app/pool/[id]/page.tsx` | One pool: what counts, your days, and who's ahead. Private and sponsored pools say to open the app |
 | `/leaderboard` | `app/leaderboard/page.tsx` | The longest streaks |
+| `/privacy`, `/terms`, `/support` | `app/*/page.tsx` | The phone app opens these too. The support address is in `lib/contact.ts` |
 | `/.well-known/apple-app-site-association` | `app/.well-known/...` | iOS Universal Links for Phantom wallet |
 | `/.well-known/assetlinks.json` | `app/.well-known/...` | Android App Links for Phantom wallet |
 
@@ -83,9 +84,9 @@ Full component library: accordion, alert, avatar, badge, button, calendar, card,
 | `lib/supabase.ts` | Supabase browser client via `@supabase/ssr` `createBrowserClient` |
 | `lib/auth-context.tsx` | `AuthProvider` + `useAuth` for web session management |
 | `lib/today.ts` | Everything the streak page shows |
-| `lib/pools.ts` | Loading, joining and answering invites to pools |
+| `lib/pools.ts` | Loading and joining public pools |
 | `lib/leaders.ts` | The leaderboard, ranked by longest streak |
-| `lib/habits.ts`, `lib/days.ts`, `lib/coach-lines.ts`, `lib/money.ts` | Wording, drawings, dates and amounts. Keep them in step with the mobile app |
+| `lib/habits.ts`, `lib/days.ts`, `lib/coach-lines.ts` | Wording, drawings and dates. Keep them in step with the mobile app |
 | `lib/database.types.ts` | Auto-generated TypeScript types from Supabase schema |
 | `lib/utils.ts` | Utility functions (`cn` class merger, etc.) |
 

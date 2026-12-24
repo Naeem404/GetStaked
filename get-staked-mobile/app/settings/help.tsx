@@ -3,16 +3,14 @@ import { Button } from '@/components/kit/buttons';
 import { Page } from '@/components/kit/page';
 import { Body } from '@/components/kit/text';
 import { color } from '@/constants/design';
-
-/** Where "Email us" goes. The button stays hidden until there is an address. */
-const SUPPORT_EMAIL = '';
+import { SUPPORT_EMAIL } from '@/lib/links';
 
 const ANSWERS = [
   [
     'What counts as a photo?',
     'Each pool says what to show. The AI checks it, and if it can’t tell, a person decides.',
   ],
-  ['My photo was turned down.', 'Take another one. You can try as often as you like until midnight.'],
+  ['My photo was turned down.', 'Take another one. You get three photos a day for each pool.'],
   ['When does the day end?', 'At midnight where you are.'],
   [
     'What if I miss a day?',

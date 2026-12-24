@@ -4,21 +4,9 @@ import Link from "next/link"
 import { useCallback, useState } from "react"
 import { useLoad } from "@/hooks/use-load"
 import { useAuth } from "@/lib/auth-context"
-import { addDays, dayKey, dayName, daysBetween } from "@/lib/days"
+import { addDays, dayKey, daysBetween } from "@/lib/days"
 import { habitHint, habitLine, habitPicture } from "@/lib/habits"
-import { money } from "@/lib/money"
-import {
-  acceptInvite,
-  isFull,
-  isOver,
-  joiningClosed,
-  joinPool,
-  joinProblem,
-  loadPool,
-  notStarted,
-  setSharePhotos,
-  type PoolDetail,
-} from "@/lib/pools"
+import { isFull, isOver, joinPool, joinProblem, loadPool, onlyInApp, type PoolDetail } from "@/lib/pools"
 import { Avatar } from "./avatar"
 import { LoadingOr, LogInFirst, Shell } from "./shell"
 import styles from "./app.module.css"
@@ -36,9 +24,11 @@ export function PoolPage({ id }: { id: string }) {
       <Shell>
         <LogInFirst
           title="You’re invited."
-          text="Log in to see this pool. Joining is free, and missing a day costs you nothing."
+          text="Open this pool in the Get Staked app, or log in to see it here. Joining is free, and missing a day costs you nothing."
           next={`/pool/${id}`}
-        />
+        >
+          <OpenApp id={id} />
+        </LogInFirst>
       </Shell>
     )
   }
@@ -69,32 +59,39 @@ export function PoolPage({ id }: { id: string }) {
 }
 
 function Detail({ detail, me, reload }: { detail: PoolDetail; me: string; reload: () => Promise<void> }) {
-  const { pool, mine, players, invite, start } = detail
+  const { pool, mine, players, start } = detail
   const [joined, setJoined] = useState(!!mine)
   const [joining, setJoining] = useState(false)
-  const [share, setShare] = useState(!!mine?.share_photos)
   const [error, setError] = useState("")
   const Picture = habitPicture(pool)
 
+  if (onlyInApp(pool)) {
+    return (
+      <>
+        <h1 className={styles.title}>{pool.name}</h1>
+        <p className={styles.lead}>
+          {pool.sponsor_id ? "This pool has a prize, so it’s" : "This pool is private, so it’s"} only in the Get
+          Staked app. Open it on your phone to {mine ? "see how you’re doing" : "join"}.
+        </p>
+        <div className={styles.buttons}>
+          <OpenApp id={pool.id} />
+          <Link href="/pools" className={`${styles.button} ${styles.quiet}`}>
+            See the open pools
+          </Link>
+        </div>
+      </>
+    )
+  }
+
   const day = dayKey()
-  const soon = notStarted(pool)
-  const over = isOver(pool)
   const finished = joined && !!mine && daysBetween(start, day) >= pool.duration_days
-  const yours = !!pool.first_day && pool.sponsor_id === me
-  const full = isFull(pool) && !invite
 
   const join = async () => {
     setJoining(true)
     setError("")
     try {
-      await (invite ? acceptInvite(invite, me) : joinPool(pool.id, me))
+      await joinPool(pool.id, me)
       setJoined(true)
-      if (share) {
-        await setSharePhotos(pool.id, true).catch(() => {
-          setShare(false)
-          setError("You’re in, but we couldn’t save your photo choice. Try the switch again.")
-        })
-      }
       await reload()
     } catch (err) {
       setError(joinProblem(err))
@@ -103,35 +100,17 @@ function Detail({ detail, me, reload }: { detail: PoolDetail; me: string; reload
     }
   }
 
-  const changeShare = async (on: boolean) => {
-    setShare(on)
-    if (!joined) return
-    setError("")
-    try {
-      await setSharePhotos(pool.id, on)
-    } catch {
-      setShare(!on)
-      setError("We couldn’t save that. Try again.")
-    }
-  }
-
-  const says = yours
-    ? "This one is yours. See how it’s going in the Get Staked app."
-    : finished
-      ? `You took ${detail.proven.size === 1 ? "1 photo" : `${detail.proven.size} photos`} in ${pool.duration_days} days.`
-      : over
-        ? "This pool has ended."
-        : joined
-          ? soon
-            ? `You’re in. Day 1 is ${dayName(pool.first_day!)}.`
-            : detail.proven.has(day)
-              ? "You’re in, and today’s photo is approved."
-              : "You’re in. Take today’s photo in the Get Staked app."
-          : full
-            ? "This pool is full."
-            : joiningClosed(pool)
-              ? "Joining has closed."
-              : ""
+  const says = finished
+    ? `You took ${detail.proven.size === 1 ? "1 photo" : `${detail.proven.size} photos`} in ${pool.duration_days} days.`
+    : isOver(pool)
+      ? "This pool has ended."
+      : joined
+        ? detail.proven.has(day)
+          ? "You’re in, and today’s photo is approved."
+          : "You’re in. Take today’s photo in the Get Staked app."
+        : isFull(pool)
+          ? "This pool is full."
+          : ""
 
   return (
     <>
@@ -143,7 +122,7 @@ function Detail({ detail, me, reload }: { detail: PoolDetail; me: string; reload
           <div className={styles.frame}>
             <Picture label={null} />
           </div>
-          {mine && !soon && <Squares detail={detail} today={day} />}
+          {mine && <Squares detail={detail} today={day} />}
         </div>
 
         <div className={styles.poolText}>
@@ -158,42 +137,19 @@ function Detail({ detail, me, reload }: { detail: PoolDetail; me: string; reload
                 <dd>{habitHint(pool)}</dd>
               </div>
             )}
-            {soon && (
-              <div>
-                <dt>Starts</dt>
-                <dd>{dayName(pool.first_day!)}</dd>
-              </div>
-            )}
             <div>
               <dt>You pay</dt>
               <dd>Nothing</dd>
             </div>
-            {!pool.is_private && (
-              <div>
-                <dt>Reward</dt>
-                <dd>
-                  {pool.prize
-                    ? `${money(pool.prize, pool.prize_coin)}, paid by the sponsor`
-                    : pool.sponsor_id
-                      ? "A fixed amount in SOL, paid by the sponsor"
-                      : "None yet. This pool has no sponsor"}
-                </dd>
-              </div>
-            )}
+            <div>
+              <dt>Reward</dt>
+              <dd>None. This pool has no sponsor</dd>
+            </div>
             <div>
               <dt>If you miss a day</dt>
-              <dd>{pool.first_day ? "You lose no money, but you can’t win the prize" : "You lose no money"}</dd>
+              <dd>You lose no money</dd>
             </div>
           </dl>
-          {!!pool.sponsor_id && pool.ask_photos !== false && !yours && !over && (
-            <label className={styles.switch}>
-              <span>
-                <strong>Let the sponsor use my photos</strong>
-                <span>Off unless you turn it on</span>
-              </span>
-              <input type="checkbox" role="switch" checked={share} onChange={(event) => changeShare(event.target.checked)} />
-            </label>
-          )}
           {error && (
             <p role="alert" className={styles.error}>
               {error}
@@ -227,6 +183,13 @@ function Detail({ detail, me, reload }: { detail: PoolDetail; me: string; reload
     </>
   )
 }
+
+/** The stylesheet only shows this on phones: it does nothing on a computer. */
+const OpenApp = ({ id }: { id: string }) => (
+  <a href={`getstaked://pool/${id}`} className={`${styles.button} ${styles.openApp}`}>
+    Open the app
+  </a>
+)
 
 /** Your days in this pool. */
 function Squares({ detail: { pool, start, proven }, today }: { detail: PoolDetail; today: string }) {

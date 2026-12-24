@@ -12,7 +12,7 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import { useAuth } from '@/lib/auth-context';
-import { sendProof } from '@/lib/proofs';
+import { PHOTOS_A_DAY, sendProof } from '@/lib/proofs';
 import { useToday, type Habit } from '@/lib/today';
 
 export type Phase = 'live' | 'check' | 'approved' | 'rejected' | 'waiting' | 'unsent';
@@ -28,6 +28,17 @@ interface Shot {
 }
 
 const LIVE: Shot = { phase: 'live', title: '', text: '' };
+
+const noneLeft = (habit: Habit): Shot => ({
+  phase: 'rejected',
+  title: 'That’s three photos today.',
+  text:
+    habit.status === 'waiting'
+      ? 'The last one is still waiting for an answer.'
+      : `You can try ${habit.name} again tomorrow.`,
+  button: 'OK',
+});
+
 /** The pencil takes at least this long, so the moment never flashes past. */
 const DRAW_MS = 1750;
 const SAY_MS = 1150;
@@ -147,16 +158,28 @@ export function useShot(habit: Habit | undefined, onApproved: (habit: Habit, uri
     await wait(good && !still ? Math.max(350, left) : Math.max(0, left - 500));
     if (mine !== turn.current) return refresh();
 
+    if (verdict.status === 'limit') {
+      cancelAnimation(drawn);
+      drawn.set(0);
+      buzz('no');
+      tell({ ...noneLeft(photo.habit), uri });
+      refresh();
+      return;
+    }
     if (verdict.status === 'rejected') {
       cancelAnimation(drawn);
       drawn.set(0);
       buzz('no');
       markStatus(photo.habit.poolId, 'retake');
+      const triesLeft = PHOTOS_A_DAY - 1 - photo.habit.sent;
       tell({
         phase: 'rejected',
         title: verdict.saw ? `That’s ${verdict.saw}.` : 'That’s not it.',
-        text: `It doesn’t match ${photo.habit.name}. You’ve got until midnight.`,
-        button: 'Try again',
+        text:
+          triesLeft > 0
+            ? `It doesn’t match ${photo.habit.name}. You have ${triesLeft} more ${triesLeft === 1 ? 'try' : 'tries'} today.`
+            : `It doesn’t match ${photo.habit.name}, and that was your last try today.`,
+        button: triesLeft > 0 ? 'Try again' : 'OK',
         uri,
       });
       return;
@@ -200,6 +223,11 @@ export function useShot(habit: Habit | undefined, onApproved: (habit: Habit, uri
         text: 'Come back tomorrow for the next.',
         button: 'OK',
       });
+      return;
+    }
+    if (habit.sent >= PHOTOS_A_DAY) {
+      buzz('no');
+      tell(noneLeft(habit));
       return;
     }
     if (!camera.current) return;

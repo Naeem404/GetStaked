@@ -14,6 +14,10 @@ export async function GET() {
               '6F7690FE15.com.getstaked.app',
             ],
             components: [
+              // These are pages of the website, not screens in the app.
+              { '/': '/privacy', exclude: true },
+              { '/': '/terms', exclude: true },
+              { '/': '/support', exclude: true },
               {
                 '/': '/phantom-auth-callback*',
                 comment: 'Phantom wallet auth callback',

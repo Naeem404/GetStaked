@@ -11,15 +11,6 @@ export interface Habit {
   photo?: string
 }
 
-export interface Reward {
-  poolId: string
-  name: string
-  prize: number
-  coin: string | null
-  /** The payment on Solana, once it's been sent. */
-  paid: string | null
-}
-
 export interface Today {
   day: string
   habits: Habit[]
@@ -32,7 +23,6 @@ export interface Today {
   /** Every day with an approved photo, ever. */
   proven: number
   firstDay: string
-  rewards: Reward[]
 }
 
 const BUCKET = "proof-images"
@@ -62,7 +52,7 @@ export async function loadToday(userId: string, signedUpAt: string): Promise<Tod
       .from("pool_members")
       .select("*, pools (*)")
       .eq("user_id", userId)
-      .in("status", ["active", "completed"])
+      .eq("status", "active")
       .order("joined_at", { ascending: true }),
     supabase
       .from("daily_habits")
@@ -87,8 +77,8 @@ export async function loadToday(userId: string, signedUpAt: string): Promise<Tod
     today.filter((proof) => proof.status === "approved").map((proof) => proof.image_url),
   )
 
-  const habits = members.data!.flatMap(({ pools: pool, joined_at, status: membership }): Habit[] => {
-    if (!pool || membership !== "active" || isFinished(pool, joined_at)) return []
+  const habits = members.data!.flatMap(({ pools: pool, joined_at }): Habit[] => {
+    if (!pool || isFinished(pool, joined_at)) return []
     if (pool.status !== "active" && pool.status !== "waiting") return []
     if (notStarted(pool)) return [{ pool, status: "soon" }]
     const mine = today.filter((proof) => proof.pool_id === pool.id)
@@ -119,17 +109,5 @@ export async function loadToday(userId: string, signedUpAt: string): Promise<Tod
     best: streak.data?.[0]?.best_streak ?? 0,
     proven: lit.count ?? lit.data!.length,
     firstDay: oldest && oldest < joined ? oldest : joined,
-    // Only sponsors' prizes. What the old staking pools "paid" was pretend.
-    rewards: members.data!.flatMap(({ pools: pool, status, winnings, payout_tx_signature }) =>
-      pool?.sponsor_id && status === "completed" && winnings
-        ? {
-            poolId: pool.id,
-            name: pool.name,
-            prize: Number(winnings),
-            coin: pool.prize_coin ?? null,
-            paid: payout_tx_signature ?? null,
-          }
-        : [],
-    ),
   }
 }

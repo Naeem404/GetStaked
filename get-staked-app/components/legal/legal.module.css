@@ -1,0 +1,116 @@
+.page {
+  --display: var(--font-sofia-condensed), "Sofia Sans Extra Condensed", sans-serif;
+  min-height: 100svh;
+  background: #f4f7fc;
+  color: #1b2033;
+  font: 400 18px/1.6 var(--font-sofia), "Sofia Sans", sans-serif;
+}
+
+.page a:focus-visible {
+  outline: 3px solid #1c7369;
+  outline-offset: 3px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 44px;
+  padding: 20px max(5%, calc(50% - 600px));
+}
+
+.logo {
+  font: 800 34px/1.2 var(--display);
+}
+
+.nav {
+  display: flex;
+  gap: 24px;
+  font-size: 17px;
+}
+
+.nav a {
+  padding: 8px 0;
+}
+
+.nav a:hover,
+.logo:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.nav a[aria-current] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: #d32f3b;
+  text-decoration-thickness: 4px;
+  text-underline-offset: 8px;
+}
+
+.main {
+  padding: 44px max(5%, calc(50% - 600px)) 96px;
+}
+
+.main > * {
+  max-width: 38em;
+}
+
+.main h1 {
+  font: 800 clamp(50px, 6.4vw, 84px) / 0.9 var(--display);
+  text-wrap: balance;
+}
+
+.lead {
+  margin-top: 18px;
+  font-size: 21px;
+  line-height: 1.5;
+}
+
+.updated {
+  margin-top: 12px;
+  color: #4c5678;
+  font-size: 16px;
+}
+
+.part {
+  margin-top: 44px;
+}
+
+.part h2 {
+  font: 800 36px/1 var(--display);
+}
+
+.part h3 {
+  margin-top: 22px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.part h3 + p {
+  margin-top: 0;
+}
+
+.part p {
+  margin-top: 12px;
+}
+
+.part ul {
+  margin: 12px 0 0;
+  padding-left: 1.2em;
+  list-style: square;
+}
+
+.part li {
+  margin-top: 6px;
+}
+
+.part li::marker {
+  color: #27b064;
+}
+
+.part a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
