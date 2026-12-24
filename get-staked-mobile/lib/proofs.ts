@@ -2,13 +2,19 @@ import { uploadPhoto } from './photos';
 import { supabase } from './supabase';
 
 export type Verdict =
-  | { status: 'approved' | 'rejected'; saw: string }
-  /** `decider` is who was asked. `checked` is false when the AI couldn't look at all. */
-  | { status: 'waiting'; decider: string | null; checked: boolean }
+  /** `used` means this exact photo was sent before. */
+  | { status: 'approved' | 'rejected'; saw: string; used: boolean }
+  /**
+   * `decider` is who was asked. `checked` is false when the AI couldn't look at all.
+   * `near` means it looks a lot like an earlier photo.
+   */
+  | { status: 'waiting'; decider: string | null; checked: boolean; near: boolean }
   /** Today was already green, for example from another phone. */
   | { status: 'already' }
   /** This would have been the fourth photo today. */
-  | { status: 'limit' };
+  | { status: 'limit' }
+  /** Too many files today, over every habit. */
+  | { status: 'full' };
 
 /** Photos for one habit in one day. The database holds everyone to it. */
 export const PHOTOS_A_DAY = 3;
@@ -25,6 +31,7 @@ export async function sendProof(
   base64: string,
 ): Promise<Verdict> {
   const path = await uploadPhoto(userId, habit.poolId, base64);
+  if (!path) return { status: 'full' };
   const { data: proof, error } = await supabase
     .from('proofs')
     .insert({ pool_id: habit.poolId, user_id: userId, member_id: habit.memberId, image_url: path })
@@ -35,6 +42,7 @@ export async function sendProof(
   if (error) throw error;
 
   let checked = false;
+  let near = false;
   try {
     const { data, error: checkError } = await within(
       ANSWER_WITHIN_MS,
@@ -42,16 +50,17 @@ export async function sendProof(
     );
     if (checkError) throw checkError;
     if (data?.status === 'approved' || data?.status === 'rejected') {
-      return { status: data.status, saw: data.saw || '' };
+      return { status: data.status, saw: data.saw || '', used: data.seen === 'used' };
     }
     if (data?.status !== 'needs_review') throw new Error('No answer');
     checked = data.confidence != null;
+    near = data.seen === 'near';
   } catch (err) {
     console.warn('The AI check didn’t answer, so a person will be asked:', err);
     const { error: askError } = await supabase.rpc('request_proof_review', { p_proof_id: proof.id });
     if (askError) console.warn('Could not ask a person yet:', askError.message);
   }
-  return { status: 'waiting', checked, decider: await whoDecides(proof.id) };
+  return { status: 'waiting', checked, near, decider: await whoDecides(proof.id) };
 }
 
 async function whoDecides(proofId: string): Promise<string | null> {

@@ -13,9 +13,10 @@ import { useFrame } from '@/components/kit/use-frame';
 import { color } from '@/constants/design';
 import { useLoad } from '@/hooks/use-load';
 import { useAuth } from '@/lib/auth-context';
-import { ago } from '@/lib/days';
+import { ago, shortDay } from '@/lib/days';
 import { habitQuestion } from '@/lib/habits';
 import { decidePhoto, firstName, loadFriendsNews, nudge, type AskedOfYou } from '@/lib/people';
+import type { PhotoSource } from '@/lib/photos';
 import { useToday, type Friend } from '@/lib/today';
 
 interface Props {
@@ -193,6 +194,9 @@ function Asked({ ask, onAnswer }: { ask: AskedOfYou; onAnswer: (counts: boolean)
   const [error, setError] = useState('');
   const [open, setOpen] = useState(false);
   const question = habitQuestion(ask.pool, ask.who);
+  const twin = ask.twin;
+  const earlier =
+    twin && `${twin.theirs ? `${ask.who}’s photo` : 'someone else’s photo'} from ${shortDay(twin.day)}`;
 
   const send = async (counts: boolean) => {
     setSending(true);
@@ -229,7 +233,9 @@ function Asked({ ask, onAnswer }: { ask: AskedOfYou; onAnswer: (counts: boolean)
             ? `Thanks. ${ask.who}’s square is green.`
             : answer === false
               ? `Thanks. ${ask.who} will be asked for a new photo.`
-              : 'The AI couldn’t tell, so it’s your call.'
+              : earlier
+                ? `It looks a lot like ${earlier}. Tap to see both.`
+                : 'The AI couldn’t tell, so it’s your call.'
         }
         error={error}
       >
@@ -255,12 +261,22 @@ function Asked({ ask, onAnswer }: { ask: AskedOfYou; onAnswer: (counts: boolean)
       </AskCard>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <View style={[styles.large, { paddingBottom: bottom }]}>
-          <Image
-            source={ask.photo}
-            style={{ height: height * 0.62 }}
-            contentFit="contain"
-            accessibilityLabel={`${ask.who}’s photo`}
-          />
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <Large
+              photo={ask.photo}
+              height={height * 0.62}
+              says={`${ask.who}’s photo`}
+              label={twin && 'This one'}
+            />
+            {twin && (
+              <Large
+                photo={twin.photo}
+                height={height * 0.62}
+                says={earlier!}
+                label={`${twin.theirs ? 'Earlier' : 'Someone else’s'}, ${shortDay(twin.day)}`}
+              />
+            )}
+          </View>
           <Title size={28} leading={1} tint={color.white} style={{ textAlign: 'center' }}>
             {question}
           </Title>
@@ -277,6 +293,27 @@ function Asked({ ask, onAnswer }: { ask: AskedOfYou; onAnswer: (counts: boolean)
         </View>
       </Modal>
     </>
+  );
+}
+
+interface LargeProps {
+  photo?: PhotoSource;
+  height: number;
+  says: string;
+  /** Shown under it when there are two. */
+  label?: string;
+}
+
+function Large({ photo, height, says, label }: LargeProps) {
+  return (
+    <View style={{ flex: 1, gap: 8 }}>
+      <Image source={photo} style={{ height }} contentFit="contain" accessibilityLabel={says} />
+      {!!label && (
+        <Body tint={color.white} style={{ textAlign: 'center' }}>
+          {label}
+        </Body>
+      )}
+    </View>
   );
 }
 

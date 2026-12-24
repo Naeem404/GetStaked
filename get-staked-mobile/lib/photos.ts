@@ -28,11 +28,14 @@ export async function openPhotos(imageUrls: string[]): Promise<Record<string, Ph
   return found;
 }
 
-export async function uploadPhoto(userId: string, poolId: string, base64: string): Promise<string> {
+/** Null when today's files are used up. */
+export async function uploadPhoto(userId: string, poolId: string, base64: string): Promise<string | null> {
   const path = `${userId}/${poolId}/${Date.now()}.jpg`;
   const { error } = await supabase.storage
     .from(BUCKET)
     .upload(path, decode(base64), { contentType: 'image/jpeg', upsert: false });
+  // The only rule a photo in your own folder can break is the daily limit.
+  if (error && /row-level security/i.test(error.message)) return null;
   if (error) throw error;
   return path;
 }

@@ -14,7 +14,7 @@ import { color } from '@/constants/design';
 import { useLoad } from '@/hooks/use-load';
 import { useAuth } from '@/lib/auth-context';
 import { DRAWN } from '@/lib/habits';
-import { loadCircle } from '@/lib/people';
+import { isTooMany, loadCircle } from '@/lib/people';
 import { startPrivatePool } from '@/lib/pools';
 import { useToday } from '@/lib/today';
 
@@ -50,7 +50,11 @@ export default function NewPool() {
       router.dismissTo({ pathname: '/home', params: { tab: 'pools', made: trimmed } });
     } catch (err) {
       console.warn('Could not start the pool:', err);
-      setError('We can’t start your pool right now. Try again in a minute.');
+      setError(
+        isTooMany(err)
+          ? 'You’ve started five pools today. You can start another tomorrow.'
+          : 'We can’t start your pool right now. Try again in a minute.',
+      );
       setBusy(false);
     }
   };

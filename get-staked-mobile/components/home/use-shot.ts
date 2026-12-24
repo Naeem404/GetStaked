@@ -166,18 +166,39 @@ export function useShot(habit: Habit | undefined, onApproved: (habit: Habit, uri
       refresh();
       return;
     }
+    if (verdict.status === 'full') {
+      cancelAnimation(drawn);
+      drawn.set(0);
+      buzz('no');
+      tell({
+        phase: 'rejected',
+        title: 'That’s a lot of photos today.',
+        text: 'You can send more tomorrow.',
+        button: 'OK',
+        uri,
+      });
+      return;
+    }
     if (verdict.status === 'rejected') {
       cancelAnimation(drawn);
       drawn.set(0);
       buzz('no');
       markStatus(photo.habit.poolId, 'retake');
       const triesLeft = PHOTOS_A_DAY - 1 - photo.habit.sent;
+      const more = `${triesLeft} more ${triesLeft === 1 ? 'try' : 'tries'}`;
       tell({
         phase: 'rejected',
-        title: verdict.saw ? `That’s ${verdict.saw}.` : 'That’s not it.',
-        text:
-          triesLeft > 0
-            ? `It doesn’t match ${photo.habit.name}. You have ${triesLeft} more ${triesLeft === 1 ? 'try' : 'tries'} today.`
+        title: verdict.used
+          ? 'This photo has been used before.'
+          : verdict.saw
+            ? `That’s ${verdict.saw}.`
+            : 'That’s not it.',
+        text: verdict.used
+          ? triesLeft > 0
+            ? `Take a new one. You have ${more} today.`
+            : 'That was your last try today.'
+          : triesLeft > 0
+            ? `It doesn’t match ${photo.habit.name}. You have ${more} today.`
             : `It doesn’t match ${photo.habit.name}, and that was your last try today.`,
         button: triesLeft > 0 ? 'Try again' : 'OK',
         uri,
@@ -190,7 +211,11 @@ export function useShot(habit: Habit | undefined, onApproved: (habit: Habit, uri
       markStatus(photo.habit.poolId, 'waiting');
       tell({
         phase: 'waiting',
-        title: verdict.checked ? 'Not sure on this one' : 'We couldn’t check it',
+        title: verdict.near
+          ? 'We’ve seen one like this'
+          : verdict.checked
+            ? 'Not sure on this one'
+            : 'We couldn’t check it',
         text: verdict.decider
           ? `${verdict.decider} will look and decide.`
           : 'Add a friend and they can decide.',
