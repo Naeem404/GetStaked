@@ -9,8 +9,7 @@ import { useAuth } from "@/lib/auth-context"
 import { coachLine } from "@/lib/coach-lines"
 import { dayName } from "@/lib/days"
 import { habitHint, habitPicture } from "@/lib/habits"
-import { money, payoutLink } from "@/lib/money"
-import { loadToday, type Habit, type HabitStatus, type Reward, type Today } from "@/lib/today"
+import { loadToday, type Habit, type HabitStatus, type Today } from "@/lib/today"
 import { MonthGrid } from "./month-grid"
 import { LoadingOr, Shell } from "./shell"
 import styles from "./app.module.css"
@@ -44,7 +43,6 @@ export function Dashboard() {
         <>
           <Streak today={data} />
           <Habits habits={data.habits} />
-          {data.rewards.length > 0 && <Rewards rewards={data.rewards} />}
         </>
       ) : (
         <section className={`${styles.section} ${styles.sky} ${styles.tall}`}>
@@ -162,34 +160,6 @@ function Habits({ habits }: { habits: Habit[] }) {
               </li>
             )
           })}
-        </ul>
-      </div>
-    </section>
-  )
-}
-
-function Rewards({ rewards }: { rewards: Reward[] }) {
-  return (
-    <section className={`${styles.section} ${styles.white}`}>
-      <div className={styles.inner}>
-        <h2 className={styles.title}>Rewards</h2>
-        <p className={styles.lead}>Paid by sponsors, in test coins on Solana’s devnet. They have no real value.</p>
-        <ul className={styles.rows}>
-          {rewards.map(({ poolId, name, prize, coin, paid }) => (
-            <li key={poolId}>
-              <div className={styles.rowText}>
-                <strong>{name}</strong>
-                {paid ? (
-                  <a href={payoutLink(paid)} target="_blank" rel="noreferrer">
-                    See the payment on Solana
-                  </a>
-                ) : (
-                  <span>On its way. Connect a wallet in the app if you haven’t yet.</span>
-                )}
-              </div>
-              <span className={styles.rowNumber}>{money(prize, coin)}</span>
-            </li>
-          ))}
         </ul>
       </div>
     </section>

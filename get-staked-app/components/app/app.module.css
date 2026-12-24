@@ -44,10 +44,6 @@
   background: #d3eaf9;
 }
 
-.white {
-  background: #fff;
-}
-
 .hidden {
   position: absolute;
   width: 1px;
@@ -202,6 +198,17 @@
 .small {
   padding: 9px 20px;
   font-size: 17px;
+}
+
+/* Opens the phone app, so it's only for phones. */
+.openApp {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .openApp {
+    display: inline-block;
+  }
 }
 
 .loading {
@@ -506,11 +513,6 @@
   color: var(--sub);
 }
 
-.prize {
-  margin-top: 6px;
-  font-weight: 700;
-}
-
 .cardFoot {
   margin-top: auto;
   padding-top: 18px;
@@ -631,34 +633,6 @@
   outline-offset: 3px;
 }
 
-.ask {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 22px;
-  margin-top: 28px;
-  padding: 14px;
-  background: var(--amber);
-}
-
-.askPicture {
-  width: 96px;
-  height: 80px;
-}
-
-.askText {
-  flex: 1 1 260px;
-}
-
-.askText h2 {
-  font: 800 32px/1 var(--display);
-}
-
-.askButtons {
-  display: flex;
-  gap: 10px;
-}
-
 /* ---------- One pool ---------- */
 
 .back {
@@ -750,55 +724,6 @@
   font-weight: 600;
 }
 
-.switch {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  padding: 14px 0;
-  border-bottom: 2px solid var(--line);
-  cursor: pointer;
-}
-
-.switch span > * {
-  display: block;
-}
-
-.switch span > span {
-  color: var(--sub);
-}
-
-.switch input {
-  flex: none;
-  appearance: none;
-  position: relative;
-  width: 56px;
-  height: 32px;
-  border-radius: 16px;
-  background: #7c88ab;
-  cursor: pointer;
-}
-
-.switch input::after {
-  content: "";
-  position: absolute;
-  left: 4px;
-  top: 4px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #fff;
-  transition: transform 0.15s;
-}
-
-.switch input:checked {
-  background: #1b7f50;
-}
-
-.switch input:checked::after {
-  transform: translateX(24px);
-}
-
 .players {
   max-width: 720px;
   margin-top: 64px;
@@ -850,10 +775,6 @@
 
 .rowText span {
   color: var(--sub);
-}
-
-.rowText a {
-  text-decoration: underline;
 }
 
 .rowPlace {

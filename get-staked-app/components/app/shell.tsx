@@ -76,7 +76,18 @@ export function LoadingOr({ failed, what, onRetry }: { failed: boolean; what: st
 }
 
 /** For someone who followed a link before logging in. They come back to it afterwards. */
-export function LogInFirst({ title, text, next }: { title: string; text: string; next: string }) {
+export function LogInFirst({
+  title,
+  text,
+  next,
+  children,
+}: {
+  title: string
+  text: string
+  next: string
+  /** Goes before the buttons. */
+  children?: ReactNode
+}) {
   const back = `next=${encodeURIComponent(next)}`
   return (
     <section className={styles.section}>
@@ -84,6 +95,7 @@ export function LogInFirst({ title, text, next }: { title: string; text: string;
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.lead}>{text}</p>
         <div className={styles.buttons}>
+          {children}
           <Link href={`/auth?mode=signup&${back}`} className={styles.button}>
             Create an account
           </Link>
