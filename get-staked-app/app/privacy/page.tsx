@@ -21,13 +21,15 @@ export default function PrivacyPage() {
             stored scrambled, so we can’t read it.
           </li>
           <li>
-            <strong>Your photos:</strong> each one you send, when you sent it, and what the check said about it.
+            <strong>Your photos:</strong> each one you send, when you sent it, what the check said about it, and a
+            short code made from the picture that lets us spot a photo being used twice.
           </li>
           <li>
             <strong>Your progress:</strong> the pools you join, your squares and your streaks.
           </li>
           <li>
-            <strong>Your friends:</strong> who you’re connected to, and the invites and nudges between you.
+            <strong>Your friends:</strong> who you’re connected to, the requests you turned down, and the invites and
+            nudges between you.
           </li>
           <li>
             <strong>Your settings:</strong> your coach, and your time zone, so your day ends at your midnight.
@@ -46,7 +48,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>One other person, sometimes.</strong> If the AI can’t tell, somebody in that pool or one of your
-            friends is asked to look and decide. In a public pool, that can be someone you don’t know.
+            friends is asked to look and decide. In a public pool, that can be someone you don’t know. If a photo looks
+            a lot like an earlier one, they see both, and the earlier one can be another player’s from the same pool.
           </li>
           <li>
             <strong>A sponsor, only if you say so.</strong> “Let the sponsor use my photos” is off in every pool until

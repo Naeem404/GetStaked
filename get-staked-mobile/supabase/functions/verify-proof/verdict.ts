@@ -10,12 +10,24 @@ export interface Decision {
   saw: string;
   reasoning: string;
   flags: string[];
+  /** Set when the photo was seen before: "used" is the same file, "near" is a lookalike. */
+  seen?: "used" | "near";
 }
 
 const SURE = 0.7;
 
 export function waiting(reasoning: string): Decision {
   return { status: "needs_review", confidence: null, saw: "", reasoning, flags: [] };
+}
+
+/** What a photo's fingerprints settle by themselves. Null means the AI should look. */
+export function fromPrint(answer: string): Decision | null {
+  if (answer === "new") return null;
+  if (answer === "used") {
+    return { ...waiting("This photo has been used before."), status: "rejected", seen: "used" };
+  }
+  if (answer === "near") return { ...waiting("It looks a lot like an earlier photo."), seen: "near" };
+  return waiting("The AI has already been asked about this photo three times.");
 }
 
 export function decide(text: string): Decision {

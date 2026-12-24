@@ -1,6 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { Button, Done } from '@/components/kit/buttons';
 import { Field } from '@/components/kit/field';
 import { LoadingOr } from '@/components/kit/loading-or';
@@ -10,7 +11,16 @@ import { Body } from '@/components/kit/text';
 import { color } from '@/constants/design';
 import { useLoad } from '@/hooks/use-load';
 import { useAuth } from '@/lib/auth-context';
-import { acceptFriend, askToBeFriends, findPeople, inviteLink, loadCircle, type Person } from '@/lib/people';
+import {
+  acceptFriend,
+  askToBeFriends,
+  findPeople,
+  inviteLink,
+  isTooMany,
+  loadCircle,
+  refuseFriend,
+  type Person,
+} from '@/lib/people';
 import { useToday } from '@/lib/today';
 
 const PAUSE_MS = 300;
@@ -25,53 +35,77 @@ export default function AddFriends() {
 
   const [typed, setTyped] = useState(friend ? `@${friend}` : '');
   const [found, setFound] = useState<Person[] | null>(null);
-  const [searchFailed, setSearchFailed] = useState(false);
+  const [searchError, setSearchError] = useState('');
+  const [askedTooMany, setAskedTooMany] = useState(false);
+  /** What you've just said to a request, by who asked. */
+  const [answers, setAnswers] = useState<Record<string, 'Added' | 'Declined'>>({});
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let current = true;
     const timer = setTimeout(() => {
-      findPeople(typed, me).then(
+      findPeople(typed).then(
         (people) => {
           if (!current) return;
           setFound(people);
-          setSearchFailed(false);
+          setSearchError('');
         },
-        () => current && setSearchFailed(true),
+        (err) =>
+          current &&
+          setSearchError(
+            isTooMany(err)
+              ? 'That’s a lot of searches. Try again in an hour.'
+              : 'We can’t search right now. Check your connection and try again.',
+          ),
       );
     }, PAUSE_MS);
     return () => {
       current = false;
       clearTimeout(timer);
     };
-  }, [typed, me]);
+  }, [typed]);
 
   const buttonFor = (person: Person) => {
     if (circle?.friends.some((one) => one.id === person.id)) return <Done label="Friends" tint={color.sub} />;
     if (circle?.asked.has(person.id)) return <Done label="Asked" />;
+    if (answers[person.id] === 'Added') return <Done label="Added" />;
+    if (answers[person.id]) return <Done label="Declined" tint={color.sub} />;
     const request = circle?.wants.find((want) => want.person.id === person.id);
     return request ? (
-      <Act
-        key="accept"
-        main
-        label="Accept"
-        done="Added"
-        who={person.name}
-        onPress={() => accept(request.requestId)}
-      />
+      <View style={styles.pair}>
+        <Act
+          label="No"
+          done="Declined"
+          who={person.name}
+          onPress={() => answer(person.id, 'Declined', refuseFriend(request.requestId))}
+        />
+        <Act
+          main
+          label="Accept"
+          done="Added"
+          who={person.name}
+          onPress={() => answer(person.id, 'Added', acceptFriend(request.requestId))}
+        />
+      </View>
     ) : (
       <Act
         key="add"
         label="Add"
         done="Asked"
         who={person.name}
-        onPress={() => askToBeFriends(me, person.id)}
+        onPress={() =>
+          askToBeFriends(me, person.id).catch((err) => {
+            if (isTooMany(err)) setAskedTooMany(true);
+            throw err;
+          })
+        }
       />
     );
   };
-  const accept = async (requestId: string) => {
-    await acceptFriend(requestId);
-    refresh();
+  const answer = async (who: string, said: 'Added' | 'Declined', saving: Promise<void>) => {
+    await saving;
+    setAnswers((all) => ({ ...all, [who]: said }));
+    if (said === 'Added') refresh();
   };
 
   return (
@@ -89,8 +123,11 @@ export default function AddFriends() {
         onChangeText={setTyped}
       />
 
-      {searchFailed ? (
-        <Body role="alert">We can’t search right now. Check your connection and try again.</Body>
+      {askedTooMany && (
+        <Body role="alert">That’s 20 friend requests today. You can ask more people tomorrow.</Body>
+      )}
+      {searchError ? (
+        <Body role="alert">{searchError}</Body>
       ) : found ? (
         found.length ? (
           found.map((person, i) => (
@@ -180,3 +217,7 @@ function Act({ label, done, who, main, onPress }: ActProps) {
     />
   );
 }
+
+const styles = StyleSheet.create({
+  pair: { flexDirection: 'row', gap: 8 },
+});

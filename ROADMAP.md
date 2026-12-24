@@ -71,8 +71,8 @@ pools or pays out. This is the single most important missing piece.
 1. **Notifications** — the biggest retention lever and currently absent:
    web push (PWA) / email at streak-risk time, "someone failed" pot pings,
    proof-approved confirmations. Edge function + pg_cron + Resend/Loops.
-2. **Anti-cheat and spam limits**: see [ANTI-CHEAT.md](ANTI-CHEAT.md). Three photos per pool
-   per day is done.
+2. **Anti-cheat and spam limits**: see [ANTI-CHEAT.md](ANTI-CHEAT.md). Three photos per
+   pool per day, reused photos and spam limits are done. Next: fake photos and fair decisions.
 3. **Report and block** for photos and players.
 4. Observability: Sentry + PostHog (funnel: signup → first stake → first proof
    → day-7 retention).
