@@ -7,10 +7,9 @@
 - Photos only come from the app's camera. There is no upload from the gallery.
 - Three photos per pool per day, held by the database (`20261229000000_photo_limits.sql`).
 - One nudge per friend per day.
+- Reused photos and spam limits, steps 1 and 2 below (`20261231000000_reused_photos_and_spam.sql`).
 
-## Step 1: reused photos
-
-Build this first. It catches the easiest cheat.
+## Step 1: reused photos (built)
 
 | Check | Compared with | What happens |
 |---|---|---|
@@ -18,12 +17,15 @@ Build this first. It catches the easiest cheat.
 | Nearly the same picture (perceptual hash) | That player's photos, and that pool's | A person decides, and sees both days |
 
 - Runs inside `verify-proof`, before Gemini, so a repeat costs nothing to check.
-- Needs one new private table: photo, player, pool, day and the two hashes.
+- The two hashes live in `photo_prints`, which only the server can read.
+- In a test with 38 photos, the same photo saved again was 0 to 10 bits apart out of 64, and different
+  photos were 20 or more. Up to 10 counts as a near match.
+- Heavy cropping gets past it, and so does a new photo of an old photo. Step 3 is for those.
 - Near matches go to a person because the same desk or gym honestly looks alike every day.
 
-## Step 2: spam limits
+## Step 2: spam limits (built, except the captcha)
 
-All held by the database or the functions, so changing the app can't get round them.
+Held by the database or the functions, not by the app. Days and hours are UTC.
 
 | What | Limit |
 |---|---|
@@ -34,7 +36,11 @@ All held by the database or the functions, so changing the app can't get round t
 | Username searches | 60 an hour |
 | Private pools started | 5 a day |
 | Coach voice clips | 20 a day |
-| Sign-ups | Captcha, and Supabase's own limit per address |
+| Sign-ups | Captcha (not built: needs a Cloudflare Turnstile key), and Supabase's own limit per address |
+
+The search limit covers the app's search. Names and pictures can still be read one table at a time
+through Supabase, because pools and the leaderboard show them. Wallets and time zones can't, once
+`20261230000000_private_profiles.sql` is in.
 
 ## Step 3: fake photos
 
