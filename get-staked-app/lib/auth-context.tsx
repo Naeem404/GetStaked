@@ -59,14 +59,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function fetchProfile(userId: string) {
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .single()
-
+      let { data, error } = await supabase.rpc('my_profile')
+      // Before the private_profiles migration, the table itself still had everything.
+      if (error?.code === 'PGRST202') {
+        ;({ data, error } = await supabase.from('profiles').select('*').eq('id', userId))
+      }
       if (error) throw error
-      setProfile(data)
+      setProfile(data?.[0] ?? null)
     } catch (error) {
       console.error('Error fetching profile:', error)
     } finally {

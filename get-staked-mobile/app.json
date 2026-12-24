@@ -38,12 +38,52 @@
             {
               "scheme": "https",
               "host": "getstaked.ca",
-              "pathPrefix": "/"
+              "path": "/"
+            },
+            {
+              "scheme": "https",
+              "host": "getstaked.ca",
+              "pathPrefix": "/auth"
+            },
+            {
+              "scheme": "https",
+              "host": "getstaked.ca",
+              "pathPrefix": "/pool/"
+            },
+            {
+              "scheme": "https",
+              "host": "getstaked.ca",
+              "pathPrefix": "/phantom-auth-callback"
+            },
+            {
+              "scheme": "https",
+              "host": "getstaked.ca",
+              "pathPrefix": "/callback"
             },
             {
               "scheme": "https",
               "host": "get-staked.vercel.app",
-              "pathPrefix": "/"
+              "path": "/"
+            },
+            {
+              "scheme": "https",
+              "host": "get-staked.vercel.app",
+              "pathPrefix": "/auth"
+            },
+            {
+              "scheme": "https",
+              "host": "get-staked.vercel.app",
+              "pathPrefix": "/pool/"
+            },
+            {
+              "scheme": "https",
+              "host": "get-staked.vercel.app",
+              "pathPrefix": "/phantom-auth-callback"
+            },
+            {
+              "scheme": "https",
+              "host": "get-staked.vercel.app",
+              "pathPrefix": "/callback"
             }
           ],
           "category": [

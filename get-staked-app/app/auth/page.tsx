@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "Log in and keep your streak going.",
 }
 
-const MODES: Record<string, AuthMode> = { signup: "up", reset: "reset" }
+const MODES: Record<string, AuthMode> = { signup: "up", forgot: "forgot", reset: "reset" }
 
 export default async function AuthPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { mode, next } = await searchParams

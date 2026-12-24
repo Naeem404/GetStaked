@@ -47,9 +47,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const user = session?.user ?? null;
 
   const fetchProfile = useCallback(async (userId: string) => {
-    const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
+    let { data, error } = await supabase.rpc('my_profile');
+    // Before 20261230000000_private_profiles, the table itself still had everything.
+    if (error?.code === 'PGRST202')
+      ({ data, error } = await supabase.from('profiles').select('*').eq('id', userId));
     if (error) console.warn('Could not load the profile:', error.message);
-    else setProfile(data);
+    else setProfile(data?.[0] ?? null);
     setLoading(false);
   }, []);
 

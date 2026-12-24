@@ -6,6 +6,7 @@ import { Page } from '@/components/kit/page';
 import { Body } from '@/components/kit/text';
 import { color } from '@/constants/design';
 import { useAuth } from '@/lib/auth-context';
+import { openSite } from '@/lib/links';
 
 export default function Settings() {
   const { user, profile, signOut } = useAuth();
@@ -22,6 +23,8 @@ export default function Settings() {
       <LineRow title="Password" line="Change it" onPress={() => router.push('/settings/password')} />
       <LineRow title="Photos" line="Who can see them" onPress={() => router.push('/settings/photos')} />
       <LineRow title="Help" line="Ask us anything" onPress={() => router.push('/settings/help')} />
+      <LineRow title="Privacy" line="What we keep, and why" onPress={() => openSite('privacy')} />
+      <LineRow title="Terms" line="The rules" onPress={() => openSite('terms')} />
       <Button label="Log out" onPress={signOut} style={{ marginTop: 28 }} />
       <View style={{ alignItems: 'center', marginTop: 20 }}>
         <Pressable

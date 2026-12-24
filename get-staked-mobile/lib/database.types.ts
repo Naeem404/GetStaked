@@ -684,6 +684,10 @@ export type Database = {
         Returns: undefined
       }
       settle_pool: { Args: { p_pool_id: string }; Returns: undefined }
+      my_profile: {
+        Args: never
+        Returns: Database["public"]["Tables"]["profiles"]["Row"][]
+      }
       get_global_leaderboard: {
         Args: { p_limit?: number }
         Returns: {

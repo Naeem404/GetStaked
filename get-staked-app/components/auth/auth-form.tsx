@@ -343,6 +343,12 @@ export function AuthForm({ initialMode, next }: { initialMode: AuthMode; next: s
                   {status === "done" ? "You’re in" : status === "busy" ? copy.busy : copy.button}
                 </span>
               </button>
+              {mode === "up" && (
+                <p className={styles.agree}>
+                  By creating an account you agree to the <Link href="/terms">Terms</Link> and{" "}
+                  <Link href="/privacy">Privacy Policy</Link>, and confirm you’re 18 or older.
+                </p>
+              )}
               <p className={styles.swap}>
                 {copy.ask}{" "}
                 <button type="button" className={styles.text} onClick={() => change(copy.to)}>

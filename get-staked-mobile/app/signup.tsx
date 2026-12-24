@@ -7,6 +7,7 @@ import { Ask, Button } from '@/components/kit/buttons';
 import { DevelopingFilm } from '@/components/kit/developing-film';
 import { Field } from '@/components/kit/field';
 import { useFrame } from '@/components/kit/use-frame';
+import { Agree } from '@/components/kit/agree';
 import { useAuth } from '@/lib/auth-context';
 import { developed, emailProblem, explain, passwordProblem } from '@/lib/auth-form';
 
@@ -120,6 +121,7 @@ export default function SignUp() {
         onPress={send}
         style={{ marginTop: 6 }}
       />
+      <Agree />
       <Ask text="Already have an account?" label="Log in" onPress={() => router.replace('/login')} />
     </AuthScreen>
   );

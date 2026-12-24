@@ -188,6 +188,19 @@
   margin: 22px 0 0;
 }
 
+.agree {
+  margin-top: 14px;
+  color: #4c5678;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.agree a {
+  color: #1b2033;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ---------- Film ---------- */
 
 .strip {
