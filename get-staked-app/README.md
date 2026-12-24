@@ -1,6 +1,6 @@
 # Get Staked — Web App
 
-The Next.js web application for Get Staked. Serves as both the **marketing landing page** and the **authenticated web dashboard** with live pool data, leaderboards, and Supabase auth. Also hosts `.well-known` routes for **iOS Universal Links** and **Android App Links** (Phantom wallet deep linking).
+The Next.js web app for Get Staked at [getstaked.ca](https://getstaked.ca): the landing page, log in, and the signed-in pages (your streak, pools and the leaderboard). Joining is free, and players never pay or lose money. Photos are taken in the phone app. It also hosts the `.well-known` routes for **iOS Universal Links** and **Android App Links**.
 
 > **Back to root:** [../README.md](../README.md)
 
@@ -29,8 +29,8 @@ The app will be available at `http://localhost:3000` (Turbopack dev server).
 | **Charts** | Recharts 2.15 |
 | **Auth** | Supabase SSR (`@supabase/ssr`) |
 | **Forms** | React Hook Form + Zod validation |
-| **Fonts** | Inter (body) + Space Grotesk (display) via `next/font` |
-| **Theme** | Dark-only, OLED-friendly (fire/gold accent palette) |
+| **Fonts** | Sofia Sans + Sofia Sans Extra Condensed via `next/font` (`components/landing/fonts.ts`) |
+| **Look** | Drawn SVGs and CSS modules, in the colours the mobile app uses |
 
 ---
 
@@ -38,12 +38,12 @@ The app will be available at `http://localhost:3000` (Turbopack dev server).
 
 | Route | File | Description |
 |-------|------|-------------|
-| `/` | `app/page.tsx` | Marketing landing — hero, how it works, live pools, leaderboard, voice coach showcase, streak heatmap, features, CTA |
-| `/auth` | `app/auth/page.tsx` | Authentication (sign in / sign up) |
-| `/dashboard` | `app/dashboard/page.tsx` | Authenticated user dashboard |
-| `/pools` | `app/pools/page.tsx` | Browse all pools |
-| `/pool/[id]` | `app/pool/[id]/page.tsx` | Individual pool detail (dynamic route) |
-| `/leaderboard` | `app/leaderboard/page.tsx` | Global leaderboard |
+| `/` | `app/page.tsx` | Landing page. `/?pool=ID`, the link sponsors share, opens that pool |
+| `/auth` | `app/auth/page.tsx` | Log in, sign up and password reset. `next` brings people back to `/pools` or a pool |
+| `/dashboard` | `app/dashboard/page.tsx` | Your streak, the month, today's habits and rewards |
+| `/pools` | `app/pools/page.tsx` | Pools you can join, the ones you're in, and invites |
+| `/pool/[id]` | `app/pool/[id]/page.tsx` | One pool: what counts, the reward, your days, and who's ahead |
+| `/leaderboard` | `app/leaderboard/page.tsx` | The longest streaks |
 | `/.well-known/apple-app-site-association` | `app/.well-known/...` | iOS Universal Links for Phantom wallet |
 | `/.well-known/assetlinks.json` | `app/.well-known/...` | Android App Links for Phantom wallet |
 
@@ -51,21 +51,13 @@ The app will be available at `http://localhost:3000` (Turbopack dev server).
 
 ## Components
 
-### App Components
+| Folder | What's in it |
+|--------|--------------|
+| `components/app/` | The signed-in pages. `shell.tsx` is the header they share, and `app.module.css` styles them all |
+| `components/landing/` | The landing page and its scroll animations. `drawings/` has the pictures every page uses |
+| `components/auth/` | The log in and sign up form |
 
-| Component | File | Description |
-|-----------|------|-------------|
-| **Navbar** | `components/navbar.tsx` | Navigation bar with auth state |
-| **Hero** | `components/hero.tsx` | Landing hero section with gradient text + CTA |
-| **How It Works** | `components/how-it-works.tsx` | 4-step process cards |
-| **Live Pools** | `components/live-pools.tsx` | Live pool cards with real Supabase data |
-| **Leaderboard** | `components/leaderboard.tsx` | Global leaderboard component |
-| **Voice Coach** | `components/voice-coach.tsx` | AI voice coach showcase section |
-| **Streak Heatmap** | `components/streak-heatmap.tsx` | GitHub-style habit grid visualization |
-| **Features** | `components/features.tsx` | Feature cards grid |
-| **CTA Section** | `components/cta-section.tsx` | Bottom call-to-action |
-| **Footer** | `components/footer.tsx` | Site footer |
-| **Theme Provider** | `components/theme-provider.tsx` | Dark theme provider via next-themes |
+The other files directly in `components/` (`hero.tsx`, `live-pools.tsx` and so on) are the old landing page. Nothing uses them.
 
 ### shadcn/ui Library (`components/ui/`)
 
@@ -77,8 +69,8 @@ Full component library: accordion, alert, avatar, badge, button, calendar, card,
 
 | Hook | File | Description |
 |------|------|-------------|
-| **use-pools** | `hooks/use-pools.ts` | Fetch pools from Supabase |
-| **use-leaderboard** | `hooks/use-leaderboard.ts` | Leaderboard data fetching |
+| **use-load** | `hooks/use-load.ts` | Loads a page's data, with a retry |
+| **use-speech** | `hooks/use-speech.ts` | Reads the coach's lines in the browser's voice |
 | **use-mobile** | `hooks/use-mobile.tsx` | Responsive breakpoint detection |
 | **use-toast** | `hooks/use-toast.ts` | Toast notification state |
 
@@ -90,6 +82,10 @@ Full component library: accordion, alert, avatar, badge, button, calendar, card,
 |------|-------------|
 | `lib/supabase.ts` | Supabase browser client via `@supabase/ssr` `createBrowserClient` |
 | `lib/auth-context.tsx` | `AuthProvider` + `useAuth` for web session management |
+| `lib/today.ts` | Everything the streak page shows |
+| `lib/pools.ts` | Loading, joining and answering invites to pools |
+| `lib/leaders.ts` | The leaderboard, ranked by longest streak |
+| `lib/habits.ts`, `lib/days.ts`, `lib/coach-lines.ts`, `lib/money.ts` | Wording, drawings, dates and amounts. Keep them in step with the mobile app |
 | `lib/database.types.ts` | Auto-generated TypeScript types from Supabase schema |
 | `lib/utils.ts` | Utility functions (`cn` class merger, etc.) |
 

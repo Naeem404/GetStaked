@@ -8,12 +8,12 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk' })
 
 export const metadata: Metadata = {
-  title: 'GET STAKED — Stake Money on Your Habits',
-  description: 'Social accountability app where you stake real SOL on your habits. Win money from quitters. AI-verified. Trustless smart contracts.',
+  title: 'Get Staked: Pics or it didn’t happen',
+  description: 'Build a daily streak with photo proof. It’s free to join, and missing a day costs you nothing.',
 }
 
 export const viewport: Viewport = {
-  themeColor: '#000000',
+  themeColor: '#f4f7fc',
 }
 
 export default function RootLayout({

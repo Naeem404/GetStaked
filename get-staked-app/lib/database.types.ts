@@ -139,6 +139,8 @@ export type Database = {
           joined_at: string | null
           last_proof_date: string | null
           pool_id: string
+          payout_tx_signature?: string | null
+          share_photos?: boolean
           stake_tx_signature: string | null
           status: Database["public"]["Enums"]["member_status"] | null
           user_id: string
@@ -206,6 +208,13 @@ export type Database = {
           escalating_stakes: boolean | null
           escrow_address: string | null
           frequency: Database["public"]["Enums"]["pool_frequency"] | null
+          habit?: string | null
+          sponsor_id?: string | null
+          prize?: number | null
+          prize_coin?: string | null
+          joins_close_at?: string | null
+          first_day?: string | null
+          ask_photos?: boolean
           id: string
           invite_code: string | null
           is_hot: boolean | null
@@ -293,6 +302,7 @@ export type Database = {
           display_name: string | null
           id: string
           sol_balance: number | null
+          timezone: string | null
           total_pools_joined: number | null
           total_pools_won: number | null
           total_proofs_submitted: number | null
@@ -313,6 +323,7 @@ export type Database = {
           display_name?: string | null
           id: string
           sol_balance?: number | null
+          timezone?: string | null
           total_pools_joined?: number | null
           total_pools_won?: number | null
           total_proofs_submitted?: number | null
@@ -333,6 +344,7 @@ export type Database = {
           display_name?: string | null
           id?: string
           sol_balance?: number | null
+          timezone?: string | null
           total_pools_joined?: number | null
           total_pools_won?: number | null
           total_proofs_submitted?: number | null
@@ -343,6 +355,21 @@ export type Database = {
           username?: string | null
           wallet_address?: string | null
         }
+        Relationships: []
+      }
+      proof_reviews: {
+        Row: {
+          id: string
+          proof_id: string
+          pool_id: string
+          user_id: string
+          reviewer_id: string | null
+          status: string
+          created_at: string | null
+          reviewed_at: string | null
+        }
+        Insert: never
+        Update: never
         Relationships: []
       }
       proofs: {
@@ -567,6 +594,85 @@ export type Database = {
         }[]
       }
       check_missed_proofs: { Args: Record<string, never>; Returns: undefined }
+      my_challenges: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          name: string
+          category: Database["public"]["Enums"]["pool_category"]
+          rule: string
+          days: number
+          spots: number
+          prize: number
+          coin: string
+          kind: string
+          vault_address: string | null
+          first_day: string | null
+          joins_close_at: string | null
+          today: number | null
+          joined: number
+          still: number
+          waiting: number
+          by_day: number[]
+          shared: number
+          paid: number
+          unpaid: number
+          returned: number
+          returning_now: number
+          back: number
+          created_at: string
+        }[]
+      }
+      challenge_photos: {
+        Args: { p_pool_id: string }
+        Returns: { proof_id: string; name: string | null; day: number; image_url: string }[]
+      }
+      friends_today: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          user_id: string
+          name: string | null
+          avatar_url: string | null
+          streak: number
+          posted: boolean
+          last_pool: string | null
+          last_at: string | null
+        }[]
+      }
+      nudge_friend: { Args: { p_user_id: string }; Returns: undefined }
+      nudges_today: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          friend_id: string
+          by_me: boolean
+        }[]
+      }
+      set_share_photos: { Args: { p_pool_id: string; p_on: boolean }; Returns: undefined }
+      start_private_pool: {
+        Args: { p_name: string; p_habit: string; p_days: number; p_friends: string[] }
+        Returns: string
+      }
+      get_reviews_waiting: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          review_id: string
+          proof_id: string
+          user_id: string
+          player_name: string
+          pool_name: string
+          proof_description: string
+          image_url: string
+          created_at: string
+        }[]
+      }
+      decide_proof_review: {
+        Args: { p_review_id: string; p_counts: boolean }
+        Returns: undefined
+      }
+      request_proof_review: {
+        Args: { p_proof_id: string }
+        Returns: undefined
+      }
       process_proof_verification: {
         Args: {
           p_confidence: number
